@@ -1,9 +1,28 @@
+# どの言語のテンプレートでも同じ内容にする。検査の中身は tools/quality/ にある。
+# `uvx pre-commit install` (Python のプロジェクトでは `uv run pre-commit install`) で、
+# commit・commit message・push の 3 つのフックがまとめて入る。
+# 会社の GitLab では CI が動かないので、ここが最後の砦になる。`--no-verify` で飛ばさないこと。
+default_install_hook_types: [pre-commit, commit-msg, pre-push]
+default_stages: [pre-commit]
 repos:
   - repo: local
     hooks:
-      - id: okf-validate
-        name: OKF bundle validation
-        entry: uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict
+      - id: quality-check-commit
+        name: 検査 (commit)
+        entry: uv run --no-project python tools/quality/check.py --stage commit --fix
         language: system
         pass_filenames: false
-        files: ^\.okf/
+        always_run: true
+      - id: quality-guard
+        name: 検査を弱める変更の検出
+        entry: uv run --no-project python tools/quality/guard.py --commit-msg
+        language: system
+        stages: [commit-msg]
+        always_run: true
+      - id: quality-check-push
+        name: 検査 (push)
+        entry: uv run --no-project python tools/quality/check.py --only-stage push
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

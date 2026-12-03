@@ -6,9 +6,38 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 
 <言語・ビルド・テストのコマンドを、プロジェクトが決まったらここに書く。>
 
-- 変更を終える前に、OKF の検証を実行して通すこと:
-  `uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict`
-  （pre-commit と CI でも同じ検証が動く。`uv` が使えない環境では、Python 3 と PyYAML を入れて `python3 tools/okf/validate.py .okf --strict`）
+- 検査の道具は uv で動かす（`uv` が要る）。言語の検査は、言語のテンプレート（template-python・template-java）にある。
+
+## 検査
+
+検査はすべて `tools/quality/check.py` が回す。言語は、リポジトリの直下のファイル（`pyproject.toml`・`build.gradle.kts` など）から自動で見分ける。言語ごとの検査は `tools/quality/profiles/*.toml` にある。
+
+- 変更を終える前に、次を実行して通すこと（pre-commit・pre-push・CI でも同じものが動く）。
+  ```bash
+  uv run --no-project python tools/quality/check.py          # push までの検査
+  uv run --no-project python tools/quality/check.py --fix    # 整形などを直してから検査する
+  ```
+- コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
+- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。
+
+## 検査を弱めない
+
+検査に通らないときは、コードを直す。検査のほうを弱めない。`tools/quality/guard.py` が commit ごとに次を見つけて止める。
+
+- **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
+- **検査の設定を弱めない・テストを減らさない。** 次の変更には、commit message に `Quality-Ack: <理由>` の行が要る。
+  - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI・`.jscpd.json` の修正や削除
+  - Python: `pyproject.toml` の ruff・ty・pytest・coverage の設定を弱める変更
+  - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
+  - テストのファイルの削除や、テストを減らす変更
+- **AI は `Quality-Ack` を自分で書かない。** 必要なときは、どの変更がなぜ必要かを説明して、人間に commit してもらうか、その commit について明示的な許可をもらう。Proposal の承認は、個々の `Quality-Ack` の許可にはならない。
+- **`--no-verify` でフックを飛ばさない。** CI が動かない環境では、フックが最後の砦になる。
+
+## AI ツールごとの使い方
+
+- **Claude Code・Codex**: このファイル（AGENTS.md）を読む。
+- **GitHub Copilot**: `.github/copilot-instructions.md` と `.github/instructions/*.instructions.md` を読む。これらは `tools/quality/sync_instructions.py` が AGENTS.md とレビュー観点から生成するので、直接編集しない。
+- **チャット型の AI（M365 Copilot など）**: リポジトリを読めないので、`uv run --no-project python tools/quality/review_prompt.py` が書き出す `review.md` を渡してレビューを頼む。設計の相談には `--docs-only` で前提だけを書き出して渡す。
 
 ## 知識ドキュメントは OKF で書く
 

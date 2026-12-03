@@ -5,3 +5,11 @@
 .idea/
 .vscode/
 *.log
+# tools/quality/review_prompt.py の出力
+/review.md
+/review-*.md
+# テストとカバレッジの出力
+coverage.xml
+.coverage
+.coverage.*
+__pycache__/
