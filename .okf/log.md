@@ -1,5 +1,15 @@
 # 知識ベースの履歴
 
+## 2026-12-03
+
+* **Creation**: [AI が書くコードの質を上げる施策を始める判断](decisions/ai-code-quality.md)を書き、[提案](proposals/ai-code-quality.md)を承認済みにした。
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)を、まず Copier なしで作り、直後に Copier でまとめる Pull Request を出す順番に直した。
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、テンプレートを Copier で1つにまとめて試す方針を反映した。
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、M365 Copilot に `.md` を入れられること、会社の PC に uv があること、ファイルの渡し方の制約を反映した。
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、会社のプロジェクトの言語（一部が Java と Gradle）、テンプレートの持ち込み、M365 Copilot に `.txt` で入れることを反映した。
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、会社の GitLab の Runner が今は使えない前提と、手元の検査を確実に動かす方法を足した。
+* **Creation**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)を書いた（承認待ち）。
+
 ## 2026-11-25
 
 * **Update**: Proposal・Experiment・Architecture・Reference に一覧の index.md を置き、[入口](index.md)のリンクを index.md にそろえた。
