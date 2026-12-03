@@ -3,7 +3,7 @@ type: Proposal
 title: AI が書くコードの質を、言語ごとに切り替わる検査とレビュー観点で上げる
 description: 命名・構造・冗長さ・テストの抜けを、言語を検出して切り替わる機械の検査と AI レビューの観点で底上げし、家と会社のどちらの環境でも同じ基準が効くようにする施策。
 tags: [quality, ai, testing, architecture, java, python]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2026-12-03T10:22:12Z" }
 sources:
   - id: diff-cover
@@ -247,7 +247,7 @@ Copier のテンプレートでは、言語とアーキテクチャを作ると�
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2026-12-03 に人間が承認した。判断は [Decision](../decisions/ai-code-quality.md) に書いた。
 
 [^diff-cover]: diff-cover README
 [^clean-arch]: Robert C. Martin, The Clean Architecture (2012)

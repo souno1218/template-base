@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+* **Creation**: [AI が書くコードの質を上げる施策を始める判断](decisions/ai-code-quality.md)を書き、[提案](proposals/ai-code-quality.md)を承認済みにした。
 * **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)を、まず Copier なしで作り、直後に Copier でまとめる Pull Request を出す順番に直した。
 * **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、テンプレートを Copier で1つにまとめて試す方針を反映した。
 * **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、M365 Copilot に `.md` を入れられること、会社の PC に uv があること、ファイルの渡し方の制約を反映した。
