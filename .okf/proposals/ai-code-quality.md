@@ -1,0 +1,228 @@
+---
+type: Proposal
+title: AI が書くコードの質を、言語ごとに切り替わる検査とレビュー観点で上げる
+description: 命名・構造・冗長さ・テストの抜けを、言語を検出して切り替わる機械の検査と AI レビューの観点で底上げし、家と会社のどちらの環境でも同じ基準が効くようにする施策。
+tags: [quality, ai, testing, architecture, java, python]
+status: draft
+generated: { by: "claude/claude-code", at: "2026-12-03T08:26:45Z" }
+sources:
+  - id: diff-cover
+    resource: https://github.com/Bachmann1234/diff_cover
+    title: diff-cover README
+  - id: clean-arch
+    resource: https://blog.cleancoder.com/uncle-bob/2012/08/13/the-clean-architecture.html
+    title: Robert C. Martin, The Clean Architecture (2012)
+  - id: screaming-arch
+    resource: https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html
+    title: Robert C. Martin, Screaming Architecture (2011)
+---
+
+# 目的
+
+AI（Claude Code、GitHub Copilot、M365 Copilot など）が書くコードについて、次の4つの質を上げる。
+
+1. 命名: ドメインの用語と合い、名前から意味が分かる
+2. 構造・設計: 機能の追加や改善のときに、触る範囲が狭くて済む
+3. 冗長さ: 既存の部品の作り直し、使われない抽象、写すだけのコードがない
+4. テストの抜け: 境界値・異常系が揃い、テストが実際に誤りを検出できる
+
+これを、言語を検出して自動で切り替わる仕組みにし、家と会社のどちらの環境でも同じ基準が効くようにする。
+
+# 前提: 使う環境
+
+| 環境 | AI | git のホスト | push のあと |
+|---|---|---|---|
+| 家 | Claude Code | GitHub | GitHub Actions、AI レビューを含めて何でもできる |
+| 会社（今） | M365 Copilot（チャットのみ。リポジトリを読めず、コマンドも実行できない） | GitLab | 何もできない（詳細は未決事項 1） |
+| 会社（将来） | GitHub Copilot（IDE の中） | GitLab | 同上 |
+
+template-ml-research は家での使用に限る。会社向けの仕組み（GitLab CI、Copilot 向けの指示ファイル、M365 Copilot 向けのレビュー依頼文）は入れない。
+
+# 方法
+
+## 基本方針
+
+- **機械で決まるものと、判断が要るものを分ける。** 機械で決まるもの（命名規則、複雑さ、重複、依存の向き、カバレッジなど）は毎回自動で検査する。判断が要るもの（ドメイン用語との一致、責務の分け方、抽象の要否など）は、チェックリストを使ったレビューで補う。
+- **検査は AI ツールに頼らない。** 次の4層に分ける。A 層はどの AI でも、AI を使わなくても同じように効く。B〜D 層は AI ツールごとの出入り口を変えるだけにする。
+
+  | 層 | 中身 |
+  |---|---|
+  | A. 機械の検査 | `tools/quality/check.py`、pre-commit、pre-push、lint、依存の向き、テスト |
+  | B. AI への指示 | AGENTS.md、レビュー観点（`docs/rules/review/*.md`）、用語集、モジュールの地図 |
+  | C. AI の操作を止める | 抑制コメントの追加や検査の設定の緩和を止める |
+  | D. AI のレビュー | 書いた AI と別の AI が、レビュー観点を使って差分を見る |
+
+- **push の前ですべて終える。** 会社では push のあとに何もできないので、手元の pre-commit と pre-push を最後の砦にする。CI は、使える環境で同じ入口を呼ぶ二重の守りにする。
+- **段階的に厳しくする（ラチェット方式）。** 既存の違反は記録して許し、新しく増やすことだけを禁止する。厳しいルールを一度に入れると、AI が抑制コメントや無理な回避で通そうとして逆効果になるため。
+
+## 言語で切り替わる入口
+
+AGENTS.md には、ツール名ではなく**検査の種類**だけを書く。具体的なコマンドは、言語ごとのプロファイルに置く。
+
+```
+tools/quality/
+  check.py                  # 入口。言語を検出し、種類ごとにコマンドを実行する
+  profiles/
+    python.toml             # pyproject.toml があれば有効
+    java.toml               # pom.xml / build.gradle(.kts) があれば有効
+  sync_instructions.py      # AI ツールごとの指示ファイルを生成する（B 層）
+  review_prompt.py          # チャット型の AI に貼るレビュー依頼文を作る（D 層）
+docs/rules/review/
+  common.md                 # 言語に依存しないレビュー観点
+  python.md / java.md       # 言語ごとのレビュー観点
+```
+
+`check.py` の使い方は次の3つ。
+
+- `check.py --changed`: pre-commit から呼ぶ。速い検査を変更したファイルだけに行う。
+- `check.py`: pre-push と CI から呼ぶ。全体の検査をする。
+- `check.py --deep`: 手動で呼ぶ。ミューテーションテストなどの遅い検査をする。
+
+AI への指示は「終える前に `check.py` を通す」の1行にし、言語を足しても文面が変わらないようにする。
+
+## 検査の種類と、各言語で使う道具
+
+| 種類 | Python | Java |
+|---|---|---|
+| 整形 | ruff format | Spotless |
+| lint・命名・複雑さ | ruff（`N`、`C90`、`PLR`、`RET`、`PIE`、`ARG`、`ERA`、`PT` を足す） | Checkstyle、PMD |
+| 型・バグの型 | ty | Error Prone、NullAway |
+| テスト・カバレッジ | pytest、pytest-cov（分岐カバレッジ） | JUnit、JaCoCo |
+| 変更した行のカバレッジ | diff-cover | diff-cover |
+| 重複 | jscpd | PMD の CPD |
+| 依存の向き | import-linter | ArchUnit |
+| ミューテーション | mutmut | PIT |
+| property-based テスト | Hypothesis | jqwik |
+
+diff-cover は Cobertura と JaCoCo の XML を読めて、比べる branch との差分の行についてカバレッジを出し、基準を下回ると失敗にできるので、両方の言語で同じ使い方ができる。[^diff-cover]
+
+基準は、変更した行のカバレッジが 90% 以上とする。全体のカバレッジに閾値を置くより、AI にとって何を直せばよいかが明確なため。
+
+Java のビルドは、ラッパー（`gradlew` / `mvnw`）を必ず使う。
+
+## 検査を回す時点
+
+| 時点 | 検査 |
+|---|---|
+| pre-commit | 整形、lint、型、変更したファイルのテスト、抑制コメントと設定変更の検査、生成した指示ファイルの食い違い、OKF の検証 |
+| pre-push | 全テスト、変更した行のカバレッジ、依存の向き、重複 |
+| 手動（`--deep`） | ミューテーションテスト（変更したファイルが対象） |
+| CI（使える環境だけ） | pre-push と同じもの。家の GitHub Actions では `--deep` も定期的に回す |
+
+## AI の操作を止める（C 層）
+
+次のものを、差分を見て判定する pre-commit の検査にする。Claude Code の hooks でしか効かない仕組みにはしない。
+
+- 理由のない抑制の追加（`# noqa`、`# type: ignore`、`@SuppressWarnings`、`// NOSONAR` など）
+- lint・カバレッジ・依存の向きの検査の設定の緩和
+- テストの削除や、テストを無効にする記述の追加
+
+Claude Code の hooks は、同じ判定を先に返す補助として残す。
+
+## AI ツールごとの出入り口（B 層と D 層）
+
+指示の本文は AGENTS.md と `docs/rules/review/*.md` だけに書き、ツールごとのファイルは `sync_instructions.py` で生成する。生成したファイルが本文と食い違っていないかは pre-commit で検査する。
+
+| | Claude Code（家） | M365 Copilot（会社・今） | GitHub Copilot（会社・将来） |
+|---|---|---|---|
+| 指示 | CLAUDE.md から AGENTS.md を読み込む（今と同じ） | `review_prompt.py` の出力を貼る | Copilot 向けの指示ファイルを生成する（言語ごとに切り替わる形式があれば使う） |
+| レビュー | `/code-review`、サブエージェント、GitHub Actions | `review_prompt.py` の出力を貼る | IDE のチャットで、同じレビュー依頼文を使う |
+
+`review_prompt.py` は、次の4つを1つのテキストにまとめる。差分が長すぎるときはファイルごとに分ける。
+
+1. 変更した言語のレビュー観点
+2. 用語集と、モジュールの地図
+3. `git diff`
+4. 返答の形式（観点ごとに、該当箇所と直し方を表で返す）
+
+## 命名と冗長さのための文書
+
+- **用語集**（Reference）: ドメイン用語、単位を名前に含める規則（例: `timeout_sec`）、bool の接頭辞（`is_` / `has_`）、使わない略語。
+- **モジュールの地図**（Architecture）: どこに何があるか。AGENTS.md に「新しい関数やクラスを書く前に、地図と検索で既存のものを探す」を書く。
+- **レビュー観点**は、判定できる形で書く。例: 「関数名が戻り値を表しているか」「実装が1つしかないのに、層の境界と関係のないインターフェースを作っていないか」。
+- レビューで同じ指摘が2回出たら、lint のルールかレビュー観点にし、理由を Decision に残す。
+
+## アーキテクチャ
+
+### 通常のテンプレート
+
+特定のアーキテクチャは固定しない。テンプレートが持つのは「依存の向きを宣言して、機械で検査する仕組み」とする。
+
+1. **宣言**: Architecture にモジュールの一覧と許す依存の向きを書く。選んだ構成と理由は Decision に残す。
+2. **検査**: 宣言を言語ごとの設定（import-linter、ArchUnit）に書き、`check.py` で毎回検査する。最初は共通の宣言形式は作らない。
+3. **既定は軽くする**: 「機能ごとのディレクトリ」と「ドメインは IO やフレームワークに依存しない」の2つだけ。インターフェースは、外部 IO の境界か、実装が2つ目になったときだけ作る。
+4. **規模で選ぶ**:
+
+   | 規模 | 構成 |
+   |---|---|
+   | 小さな CLI やライブラリ | 層は作らず、純粋な関数と、端に置く IO だけ |
+   | 中規模の Web サービス | 軽いヘキサゴナル（domain / application / adapters） |
+   | ドメインが複雑・大規模 | クリーンアーキテクチャのテンプレートを使う |
+
+### クリーンアーキテクチャのテンプレート
+
+通常の Java テンプレートに重ねる追加分として作る。品質の検査はコピーせず、通常のテンプレートと共有する。
+
+- **依存の向き**: 依存は内側にだけ向ける（Dependency Rule）。[^clean-arch] ArchUnit で検査する。
+- **ディレクトリ**: 先に機能で分け、その中を層で分ける（例: `order/domain`、`order/usecase`、`order/adapter`）。一番上の構造を見たら、フレームワークではなく何をするアプリかが分かるようにする。[^screaming-arch]
+- **インターフェース**: 通常のテンプレートの「実装が2つ目になってから作る」を上書きする。層の境界をまたぐインターフェース（Repository など）は、実装が1つでも作る。層の内側の、境界と関係のないインターフェースは作らない。
+- **お手本**: 完成したユースケースを1つ入れ、AI に「これと同じ形で書く」と指示する。
+- **生成**: インターフェースや DTO の雛形は、スクリプトで作る。AI には中身だけを書かせる。
+- **省く部分**: Presenter や mapper をどこまで作るかは、プロジェクトで決めて Decision に残す（未決事項 4）。
+
+### template-ml-research
+
+今の構成（施策を registry で差し込み、本体は試作に依存しない）を保ち、層は足さない。品質の検査とレビュー観点は、本体（`src/project_name/`）にだけ適用し、施策の試作（`experiments/`）には適用しない。
+
+## 各リポジトリに入れるもの
+
+| リポジトリ | 入れるもの |
+|---|---|
+| template-base | `check.py` とプロファイルの仕組み、抑制と設定変更の検査、jscpd、`sync_instructions.py`、`review_prompt.py`、共通のレビュー観点、用語集とモジュールの地図の雛形 |
+| template-python | Python のプロファイル、ruff のルールの拡張、diff-cover、import-linter、mutmut、Hypothesis、Python のレビュー観点 |
+| template-java（新規） | Java のプロファイル、Gradle（または Maven）のラッパー、表の道具一式、Java のレビュー観点 |
+| クリーンアーキテクチャ版（新規） | 上の「クリーンアーキテクチャのテンプレート」の追加分 |
+| template-ml-research | 家専用の範囲で、`check.py` とレビュー観点を本体に適用する。会社向けの仕組みは入れない |
+
+新規のリポジトリは、人間が作るか、作ることを AI に指示する。
+
+## 段階
+
+| 段階 | 内容 |
+|---|---|
+| 1 | template-python: ruff のルールの拡張、抑制と設定変更の検査、diff-cover、jscpd |
+| 2 | template-base: `check.py` とプロファイルの仕組み、共通のレビュー観点、`review_prompt.py`、`sync_instructions.py`。template-python を `check.py` に移す。template-java を作る |
+| 3 | 用語集とモジュールの地図、依存の向きの検査（import-linter、ArchUnit）、ミューテーションテスト、クリーンアーキテクチャ版 |
+
+段階ごとに Pull Request（GitHub）にし、人間がマージしてから次に進む。
+
+# 成功・中止の条件
+
+## 採用の条件
+
+- 各テンプレートで、空のプロジェクトが `check.py` を通る。
+- 検査の種類ごとに「わざと悪くしたサンプル」を用意し、`check.py` がそれぞれを検出することをテストで確かめる。例: 使わない変数、重複したブロック、層をまたぐ import、テストのない分岐、テストで検出されない変更（ミューテーション）、理由のない抑制コメント。
+- 通常の変更で、pre-commit が 30 秒以内に終わる。
+- `review_prompt.py` の出力を M365 Copilot に貼り、観点ごとの指摘が返ってくることを人間が1回確かめる。
+
+## 中止・縮小の条件
+
+- 誤検出が多く、抑制コメントが増え続けるときは、そのルールを外すか、ラチェットの基準を見直す。
+- 会社の規程で、テンプレートの持ち込みや M365 Copilot へのコードの貼り付けが許されないときは、該当する部分を外す。
+
+# 未決事項
+
+1. 会社の GitLab で、CI（Runner）は使えるか。使えない前提で設計し、使えるなら CI に同じ入口を並べる。
+2. 会社のプロジェクトは Java か。ビルドは Gradle か Maven か。
+3. 会社の規程で、家で作ったテンプレートを持ち込めるか。社内のコードを M365 Copilot に貼ってよいか。会社のネットワークから GitHub に接続できるか（できなければ、版ごとに書き出して取り込む）。
+4. クリーンアーキテクチャ版で、Presenter や mapper をどこまで省くか。先輩と相談して決める。
+5. 種類の違うテンプレート（言語・アーキテクチャ）を、別のリポジトリにするか、作るときに選ばせる道具（Copier など）で1つにまとめるか。段階 2 で比べて決める。
+6. 道具の仕様（Copilot の指示ファイルの形式、ArchUnit・import-linter・PIT などの機能）は、導入するときに一次資料で確かめる。この Proposal を書いた時点では、diff-cover 以外の資料を取得できていない。
+
+# 承認
+
+承認待ち。承認後は status を stable にし、判断を Decision に書く。
+
+[^diff-cover]: diff-cover README
+[^clean-arch]: Robert C. Martin, The Clean Architecture (2012)
+[^screaming-arch]: Robert C. Martin, Screaming Architecture (2011)
