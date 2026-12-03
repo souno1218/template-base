@@ -4,7 +4,7 @@ title: AI が書くコードの質を、言語ごとに切り替わる検査と�
 description: 命名・構造・冗長さ・テストの抜けを、言語を検出して切り替わる機械の検査と AI レビューの観点で底上げし、家と会社のどちらの環境でも同じ基準が効くようにする施策。
 tags: [quality, ai, testing, architecture, java, python]
 status: draft
-generated: { by: "claude/claude-code", at: "2026-12-03T08:26:45Z" }
+generated: { by: "claude/claude-code", at: "2026-12-03T08:28:28Z" }
 sources:
   - id: diff-cover
     resource: https://github.com/Bachmann1234/diff_cover
@@ -33,7 +33,7 @@ AI（Claude Code、GitHub Copilot、M365 Copilot など）が書くコードに�
 | 環境 | AI | git のホスト | push のあと |
 |---|---|---|---|
 | 家 | Claude Code | GitHub | GitHub Actions、AI レビューを含めて何でもできる |
-| 会社（今） | M365 Copilot（チャットのみ。リポジトリを読めず、コマンドも実行できない） | GitLab | 何もできない（詳細は未決事項 1） |
+| 会社（今） | M365 Copilot（チャットのみ。リポジトリを読めず、コマンドも実行できない） | GitLab | 何もできない。CI の Runner が使えない（今後使えるようになる可能性はある） |
 | 会社（将来） | GitHub Copilot（IDE の中） | GitLab | 同上 |
 
 template-ml-research は家での使用に限る。会社向けの仕組み（GitLab CI、Copilot 向けの指示ファイル、M365 Copilot 向けのレビュー依頼文）は入れない。
@@ -52,7 +52,7 @@ template-ml-research は家での使用に限る。会社向けの仕組み（Gi
   | C. AI の操作を止める | 抑制コメントの追加や検査の設定の緩和を止める |
   | D. AI のレビュー | 書いた AI と別の AI が、レビュー観点を使って差分を見る |
 
-- **push の前ですべて終える。** 会社では push のあとに何もできないので、手元の pre-commit と pre-push を最後の砦にする。CI は、使える環境で同じ入口を呼ぶ二重の守りにする。
+- **push の前ですべて終える。** 会社では GitLab の Runner が使えず、push のあとに何も動かないので、手元の pre-commit と pre-push を最後の砦にする。CI は、使える環境（家の GitHub Actions、将来 Runner が使えるようになった会社の GitLab）で同じ入口を呼ぶ二重の守りにする。
 - **段階的に厳しくする（ラチェット方式）。** 既存の違反は記録して許し、新しく増やすことだけを禁止する。厳しいルールを一度に入れると、AI が抑制コメントや無理な回避で通そうとして逆効果になるため。
 
 ## 言語で切り替わる入口
@@ -107,7 +107,15 @@ Java のビルドは、ラッパー（`gradlew` / `mvnw`）を必ず使う。
 | pre-commit | 整形、lint、型、変更したファイルのテスト、抑制コメントと設定変更の検査、生成した指示ファイルの食い違い、OKF の検証 |
 | pre-push | 全テスト、変更した行のカバレッジ、依存の向き、重複 |
 | 手動（`--deep`） | ミューテーションテスト（変更したファイルが対象） |
-| CI（使える環境だけ） | pre-push と同じもの。家の GitHub Actions では `--deep` も定期的に回す |
+| CI（使える環境だけ） | pre-push と同じもの。家の GitHub Actions では `--deep` も定期的に回す。会社の GitLab では、Runner が使えるようになってから足す |
+
+## 手元の検査を確実に動かす
+
+会社では CI が後から拾ってくれないので、手元の検査が動いていないと何も検査されないまま push される。そこで次のようにする。
+
+- **入れ忘れを防ぐ**: pre-commit と pre-push のフックを入れるコマンドを1つにまとめ、README の「セットアップ」の最初に置く。`check.py` は、フックが入っていないことを見つけたら警告する。
+- **飛ばさない**: AGENTS.md に「`--no-verify` でフックを飛ばさない」を書く。Claude Code では hooks で止める。GitHub Copilot に同じ仕組みがあれば、導入時に足す。
+- **CI を後から足せるようにしておく**: 検査の中身はすべて `check.py` に置き、CI の設定は `check.py` を呼ぶだけにする。会社の GitLab の Runner が使えるようになったら、`.gitlab-ci.yml` に1つのジョブを置けば済む。それまで会社のプロジェクトでは `.gitlab-ci.yml` を置かない。
 
 ## AI の操作を止める（C 層）
 
@@ -212,7 +220,7 @@ Claude Code の hooks は、同じ判定を先に返す補助として残す。
 
 # 未決事項
 
-1. 会社の GitLab で、CI（Runner）は使えるか。使えない前提で設計し、使えるなら CI に同じ入口を並べる。
+1. 会社の GitLab の CI（Runner）: 今は使えない（2026-12-03 に人間が回答）。この前提で設計する。使えるようになったら、`.gitlab-ci.yml` から `check.py` を呼ぶジョブを足す。
 2. 会社のプロジェクトは Java か。ビルドは Gradle か Maven か。
 3. 会社の規程で、家で作ったテンプレートを持ち込めるか。社内のコードを M365 Copilot に貼ってよいか。会社のネットワークから GitHub に接続できるか（できなければ、版ごとに書き出して取り込む）。
 4. クリーンアーキテクチャ版で、Presenter や mapper をどこまで省くか。先輩と相談して決める。
