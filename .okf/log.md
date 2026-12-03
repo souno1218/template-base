@@ -2,6 +2,7 @@
 
 ## 2026-12-03
 
+* **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、会社のプロジェクトの言語（一部が Java と Gradle）、テンプレートの持ち込み、M365 Copilot に `.txt` で入れることを反映した。
 * **Update**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)に、会社の GitLab の Runner が今は使えない前提と、手元の検査を確実に動かす方法を足した。
 * **Creation**: [AI が書くコードの質を上げる提案](proposals/ai-code-quality.md)を書いた（承認待ち）。
 

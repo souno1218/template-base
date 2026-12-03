@@ -4,7 +4,7 @@ title: AI が書くコードの質を、言語ごとに切り替わる検査と�
 description: 命名・構造・冗長さ・テストの抜けを、言語を検出して切り替わる機械の検査と AI レビューの観点で底上げし、家と会社のどちらの環境でも同じ基準が効くようにする施策。
 tags: [quality, ai, testing, architecture, java, python]
 status: draft
-generated: { by: "claude/claude-code", at: "2026-12-03T08:28:28Z" }
+generated: { by: "claude/claude-code", at: "2026-12-03T09:31:17Z" }
 sources:
   - id: diff-cover
     resource: https://github.com/Bachmann1234/diff_cover
@@ -133,8 +133,8 @@ Claude Code の hooks は、同じ判定を先に返す補助として残す。
 
 | | Claude Code（家） | M365 Copilot（会社・今） | GitHub Copilot（会社・将来） |
 |---|---|---|---|
-| 指示 | CLAUDE.md から AGENTS.md を読み込む（今と同じ） | `review_prompt.py` の出力を貼る | Copilot 向けの指示ファイルを生成する（言語ごとに切り替わる形式があれば使う） |
-| レビュー | `/code-review`、サブエージェント、GitHub Actions | `review_prompt.py` の出力を貼る | IDE のチャットで、同じレビュー依頼文を使う |
+| 指示 | CLAUDE.md から AGENTS.md を読み込む（今と同じ） | `review_prompt.py` が書き出す `.txt` を入れる | Copilot 向けの指示ファイルを生成する（言語ごとに切り替わる形式があれば使う） |
+| レビュー | `/code-review`、サブエージェント、GitHub Actions | `review_prompt.py` が書き出す `.txt` を入れる | IDE のチャットで、同じレビュー依頼文を使う |
 
 `review_prompt.py` は、次の4つを1つのテキストにまとめる。差分が長すぎるときはファイルごとに分ける。
 
@@ -142,6 +142,8 @@ Claude Code の hooks は、同じ判定を先に返す補助として残す。
 2. 用語集と、モジュールの地図
 3. `git diff`
 4. 返答の形式（観点ごとに、該当箇所と直し方を表で返す）
+
+会社では、ファイルを `.txt` にして M365 Copilot に入れている（2026-12-03 に人間が回答）。そのため `review_prompt.py` は、貼り付け用の標準出力のほかに、`.txt` のファイルとして書き出せるようにする。設計の相談のために、AGENTS.md・レビュー観点・用語集・モジュールの地図だけをまとめた `.txt` も書き出せるようにする（`review_prompt.py --docs-only`）。
 
 ## 命名と冗長さのための文書
 
@@ -188,7 +190,7 @@ Claude Code の hooks は、同じ判定を先に返す補助として残す。
 |---|---|
 | template-base | `check.py` とプロファイルの仕組み、抑制と設定変更の検査、jscpd、`sync_instructions.py`、`review_prompt.py`、共通のレビュー観点、用語集とモジュールの地図の雛形 |
 | template-python | Python のプロファイル、ruff のルールの拡張、diff-cover、import-linter、mutmut、Hypothesis、Python のレビュー観点 |
-| template-java（新規） | Java のプロファイル、Gradle（または Maven）のラッパー、表の道具一式、Java のレビュー観点 |
+| template-java（新規） | Java のプロファイル、Gradle のラッパー、表の道具一式、Java のレビュー観点 |
 | クリーンアーキテクチャ版（新規） | 上の「クリーンアーキテクチャのテンプレート」の追加分 |
 | template-ml-research | 家専用の範囲で、`check.py` とレビュー観点を本体に適用する。会社向けの仕組みは入れない |
 
@@ -221,8 +223,8 @@ Claude Code の hooks は、同じ判定を先に返す補助として残す。
 # 未決事項
 
 1. 会社の GitLab の CI（Runner）: 今は使えない（2026-12-03 に人間が回答）。この前提で設計する。使えるようになったら、`.gitlab-ci.yml` から `check.py` を呼ぶジョブを足す。
-2. 会社のプロジェクトは Java か。ビルドは Gradle か Maven か。
-3. 会社の規程で、家で作ったテンプレートを持ち込めるか。社内のコードを M365 Copilot に貼ってよいか。会社のネットワークから GitHub に接続できるか（できなければ、版ごとに書き出して取り込む）。
+2. 会社のプロジェクトの言語: 一部が Java と Gradle で、ほかの言語のものもある（2026-12-03 に人間が回答）。Java のプロファイルは Gradle を先に作り、Maven は必要になったら足す。言語のプロファイルの仕組みは、Java と Python に限らず足せる形を保つ。
+3. 会社への持ち込み: テンプレートの持ち込みは問題ない（2026-12-03 に人間が回答）。M365 Copilot には `.txt` でファイルを入れる。残る確認は、会社の PC に Python と uv を入れられるか（`check.py`、pre-commit、OKF の検証が使う。Java だけのプロジェクトでも必要になる）。
 4. クリーンアーキテクチャ版で、Presenter や mapper をどこまで省くか。先輩と相談して決める。
 5. 種類の違うテンプレート（言語・アーキテクチャ）を、別のリポジトリにするか、作るときに選ばせる道具（Copier など）で1つにまとめるか。段階 2 で比べて決める。
 6. 道具の仕様（Copilot の指示ファイルの形式、ArchUnit・import-linter・PIT などの機能）は、導入するときに一次資料で確かめる。この Proposal を書いた時点では、diff-cover 以外の資料を取得できていない。
