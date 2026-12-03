@@ -1,0 +1,34 @@
+package {{ java_package }};
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import java.io.ByteArrayOutputStream;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
+import org.junit.jupiter.api.Test;
+
+class AppTest {
+
+  @Test
+  void add_returnsSum() {
+    assertEquals(3, App.add(1, 2));
+  }
+
+  @Test
+  void add_handlesNegative() {
+    assertEquals(-1, App.add(1, -2));
+  }
+
+  @Test
+  void main_printsSum() {
+    PrintStream original = System.out;
+    ByteArrayOutputStream captured = new ByteArrayOutputStream();
+    System.setOut(new PrintStream(captured, true, StandardCharsets.UTF_8));
+    try {
+      App.main(new String[0]);
+    } finally {
+      System.setOut(original);
+    }
+    assertEquals("3" + System.lineSeparator(), captured.toString(StandardCharsets.UTF_8));
+  }
+}

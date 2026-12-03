@@ -1,0 +1,104 @@
+# {{ project_name }}
+
+<このプロジェクトの目的を1〜2文で>
+
+## セットアップ
+
+{% if language == 'python' -%}
+uv が要る。
+
+```bash
+uv sync
+uv run pre-commit install   # commit・commit message・push の 3 つのフックが入る
+```
+{%- elif language == 'java' -%}
+Java 21 と uv が要る。Gradle はラッパーが取ってくるので、入れなくてよい。
+
+```bash
+uvx pre-commit install   # commit・commit message・push の 3 つのフックが入る
+```
+{%- else -%}
+<環境構築の手順>
+
+uv が要る。git のフックを入れる。commit・commit message・push の 3 つのフックがまとめて入る。
+
+```bash
+uvx pre-commit install
+```
+{%- endif %}
+
+重複の検出（jscpd）は Node で動く。Node が無いときは、検査を飛ばして警告する。
+
+## 使い方
+
+{% if language == 'java' -%}
+```bash
+./gradlew run
+```
+{%- else -%}
+<実行方法・成果物の見方>
+{%- endif %}
+
+## 開発
+
+```bash
+uv run --no-project python tools/quality/check.py              # 検査 (push まで)
+uv run --no-project python tools/quality/check.py --fix        # 整形などを直してから検査する
+uv run --no-project python tools/quality/check.py --list       # 有効な検査の一覧
+uv run --no-project python tools/quality/review_prompt.py      # チャット型の AI に渡すレビュー依頼文 (review.md)
+{%- if language == 'java' %}
+./gradlew spotlessApply                                        # 整形だけ
+{%- endif %}
+```
+
+フックで動く検査は次のとおり。中身はすべて `tools/quality/` にある。
+{%- if language == 'python' %}Python の検査は `tools/quality/profiles/python.toml` にある。
+{%- elif language == 'java' %}Java の検査は `tools/quality/profiles/java.toml` にある。
+{%- endif %}
+
+| いつ | 検査 |
+|---|---|
+{%- if language == 'python' %}
+| commit | `check.py --stage commit`（ruff・ty、重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+{%- elif language == 'java' %}
+| commit | `check.py --stage commit`（Spotless・Checkstyle・PMD・Error Prone・NullAway、重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+{%- else %}
+| commit | `check.py --stage commit`（重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+{%- endif %}
+| commit message を書いたあと | `guard.py`（理由のない抑制コメント、検査の設定を弱める変更、テストの削除） |
+| push | `check.py --only-stage push`（テスト、変更した行のカバレッジ、push する commit すべての guard） |
+
+{% if language == 'java' -%}
+- 抑制には理由を書く（例: `@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。
+{%- else -%}
+- 抑制コメントには理由を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`）。
+{%- endif %}
+- 検査を弱める変更が本当に必要なときは、確認したうえで commit message に `Quality-Ack: <理由>` の行を書く。
+- 変更した行のカバレッジの基準と、比べる branch は `tools/quality/config.toml` にある。
+
+```bash
+# コミット時にフックがファイルを書き換えたら（Failed になる）、
+# 修正後のファイルを add してからコミットし直す
+git add -u
+git commit
+
+# "Stashed changes conflicted with hook auto-fixes... Rolling back fixes..." が出たら、
+# 未ステージの変更が自動修正とぶつかっている。ファイルは元に戻っているので、
+# 未ステージの変更を先に片付けて（add するか stash する）からコミットし直す
+git status
+```
+
+## テンプレートの更新
+
+このプロジェクトは Copier のテンプレート（template-base）から作った。作ったときの答えと版は `.copier-answers.yml` にある（手で直さない）。テンプレートの新しい版を取り込むには、作業を commit してから次を実行する。
+
+```bash
+uvx copier@9.19.1 update   # 最新の版にする。答えを変えるときもこれ
+```
+
+- 何が変わり、こちらで何をすればよいかは `docs/template-updates.md` にある。取り込んだあと、AI にこれを読ませて、衝突や新しいルールの違反を直してもらう。
+- 衝突したところには `<<<<<<<` の印が入る。印が残ったままでは commit できない（フックが止める）。
+
+## ドキュメント
+
+知識ドキュメント（提案・判断・実験・設計・参照）は `.okf/` にあります（Open Knowledge Format）。入口は [.okf/index.md](.okf/index.md)、AI エージェント向けの規約は [AGENTS.md](AGENTS.md) を参照（`CLAUDE.md` はこれを読み込むだけ）。

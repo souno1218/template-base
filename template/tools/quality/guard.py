@@ -17,12 +17,14 @@
     python tools/quality/guard.py --commit-msg .git/COMMIT_EDITMSG  # commit-msg フック
     python tools/quality/guard.py --range origin/main..HEAD          # CI。commit ごとに見る
     python tools/quality/guard.py --pre-push                         # pre-push フック
+    python template/tools/quality/guard.py --root template ...       # 根が git の根より下のとき
 """
 
 from __future__ import annotations
 
 import argparse
 import fnmatch
+import os
 import re
 import subprocess
 import sys
@@ -153,7 +155,8 @@ def git_ok(*args: str) -> bool:
 
 def show(ref: str | None, path: str, *, index: bool = False) -> str | None:
     """ある版のファイルの中身。無ければ None。"""
-    spec = f":{path}" if index else f"{ref}:{path}"
+    # ./ を付けると、git の根でなく今のディレクトリ (--root) からのパスになる
+    spec = f":./{path}" if index else f"{ref}:./{path}"
     if not index and ref is None:
         return None
     result = subprocess.run(
@@ -167,18 +170,18 @@ def matches(path: str, patterns: tuple[str, ...]) -> bool:
 
 
 def changed_files(rev: Revision) -> list[tuple[str, str]]:
-    """(状態, パス) の一覧。状態は A (追加)・M (修正)・D (削除)・R (名前の変更)。"""
-    out = git("diff", "--name-status", "-M", *rev.diff_args())
-    result = []
-    for line in out.splitlines():
-        parts = line.split("\t")
-        result.append((parts[0][0], parts[-1]))
-    return result
+    """(状態, パス) の一覧。状態は A (追加)・M (修正)・D (削除)。
+
+    名前の変更は、元のパスの削除と新しいパスの追加として返す (守るファイルを
+    名前の変更で外せないようにするため)。
+    """
+    out = git("diff", "--name-status", "--no-renames", "--relative", *rev.diff_args())
+    return [(line[0], line.split("\t")[-1]) for line in out.splitlines()]
 
 
 def patch_lines(rev: Revision) -> dict[str, tuple[list[str], list[str]]]:
     """ファイルごとの (足した行, 消した行)。"""
-    out = git("diff", "-U0", "-M", "--no-color", *rev.diff_args())
+    out = git("diff", "-U0", "-M", "--relative", "--no-color", *rev.diff_args())
     result: dict[str, tuple[list[str], list[str]]] = {}
     current: tuple[list[str], list[str]] = ([], [])
     old_path = ""
@@ -348,9 +351,18 @@ def main(argv: list[str] | None = None) -> int:
     group.add_argument("--commit-msg", metavar="FILE", help="commit message のファイル")
     group.add_argument("--range", metavar="A..B", help="この範囲の commit を 1 つずつ見る")
     group.add_argument("--pre-push", action="store_true", help="比べる branch からの範囲を見る")
+    parser.add_argument(
+        "--root",
+        default=".",
+        help="プロジェクトの根。git の根より下のとき (テンプレートの template/ など) に指定する。"
+        "その下の変更だけを、そこからのパスで見る",
+    )
     args = parser.parse_args(argv)
     if args.commit_msg:
-        return 0 if run_commit_msg(args.commit_msg) else 1
+        message_file = Path(args.commit_msg).resolve()
+        os.chdir(args.root)
+        return 0 if run_commit_msg(str(message_file)) else 1
+    os.chdir(args.root)
     if args.range:
         return 0 if run_range(args.range) else 1
     base = compare_branch()

@@ -172,6 +172,47 @@ def test_adding_protected_file_passes(repo: Path) -> None:
     assert check_staged(repo).returncode == 0
 
 
+def test_renaming_protected_file_needs_ack(repo: Path) -> None:
+    git(repo, "mv", ".pre-commit-config.yaml", "old-pre-commit-config.yaml")
+    assert check_staged(repo).returncode == 1
+
+
+def test_moving_test_file_out_of_tests_needs_ack(repo: Path) -> None:
+    git(repo, "mv", "tests/test_a.py", "test_a.py")
+    assert check_staged(repo).returncode == 1
+
+
+def check_staged_in(repo: Path, root: str) -> subprocess.CompletedProcess[str]:
+    """プロジェクトの根が git の根より下にあるとき (テンプレートの template/) の guard。"""
+    git(repo, "add", "-A")
+    msg = repo / "MSG"
+    msg.write_text("変更", encoding="utf-8")
+    return subprocess.run(
+        [sys.executable, str(GUARD), "--root", root, "--commit-msg", str(msg)],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+
+
+def test_root_option_checks_paths_under_root(repo: Path) -> None:
+    (repo / "template" / "tools" / "quality").mkdir(parents=True)
+    write(repo, "template/tools/quality/config.toml", "# 設定\n")
+    commit(repo, "template")
+    write(repo, "template/tools/quality/config.toml", "# 設定を弱める\n")
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "tools/quality/config.toml" in result.stderr
+
+
+def test_root_option_ignores_paths_outside_root(repo: Path) -> None:
+    (repo / "template").mkdir()
+    write(repo, "template/a.py", "x = 1\n")
+    write(repo, ".pre-commit-config.yaml", "repos: []  # 変更\n")
+    assert check_staged_in(repo, "template").returncode == 0
+
+
 def test_removing_quality_plugin_from_gradle_needs_ack(repo: Path) -> None:
     write(repo, "build.gradle.kts", 'plugins {\n    id("quality-conventions")\n}\n')
     commit(repo, "gradle")

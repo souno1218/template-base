@@ -1,73 +1,52 @@
-# プロジェクトの規約
+# テンプレートのリポジトリの規約
 
-AI エージェント（Claude Code、Codex など）向けの規約。本文はこのファイルだけに書く（Claude Code は `CLAUDE.md` からこのファイルを読み込む）。
+このリポジトリは、プロジェクトを作るための Copier のテンプレート。AI エージェント（Claude Code、Codex など）向けの規約。本文はこのファイルだけに書く（Claude Code は `CLAUDE.md` からこのファイルを読み込む）。
 
-## 開発環境
+## 構成
 
-<言語・ビルド・テストのコマンドを、プロジェクトが決まったらここに書く。>
+| 場所 | 中身 |
+|---|---|
+| `copier.yml` | 作るときの質問（名前・言語・CI）と、選ばなかった言語のファイルを外す設定 |
+| `template/` | できるプロジェクトに入るファイル。`.jinja` で終わるファイルだけが、答えで書き換わる |
+| `template/AGENTS.md.jinja` | できるプロジェクトの AI 向けの規約 |
+| `template/docs/template-updates.md` | 版ごとの更新メモ（何が変わり、プロジェクト側で何をすればよいか） |
+| `tools/template/` | テンプレートからプロジェクトを作って検査する道具と、そのテスト |
+| `.okf/` | このテンプレート自体の知識ドキュメント（提案・判断・参照） |
 
-- 検査の道具は uv で動かす（`uv` が要る）。言語の検査は、言語のテンプレート（template-python・template-java）にある。
+## 開発
 
-## 検査
+`template/` はそのままでは動かせない。変えたら、プロジェクトを作って検査する。
 
-検査はすべて `tools/quality/check.py` が回す。言語は、リポジトリの直下のファイル（`pyproject.toml`・`build.gradle.kts` など）から自動で見分ける。言語ごとの検査は `tools/quality/profiles/*.toml` にある。
+```bash
+uv run --no-project --with copier==9.19.1 --with pytest pytest -q tools/template/tests   # 選んだファイルだけが入るか
+uv run --no-project --with copier==9.19.1 python tools/template/check_template.py         # 全部の言語で検査 (Java は数分)
+uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language python --keep /tmp/p  # 作ったものを残す
+```
 
-- 変更を終える前に、次を実行して通すこと（pre-commit・pre-push・CI でも同じものが動く）。
-  ```bash
-  uv run --no-project python tools/quality/check.py          # push までの検査
-  uv run --no-project python tools/quality/check.py --fix    # 整形などを直してから検査する
-  ```
-- コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
-- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。
+- `.jinja` のファイルと、変数や条件を入れたファイル名は最小限にする。言語で変わるのは、ファイルの有無（`copier.yml` の `_exclude`）で分けるのを先に考える。
+- 言語に依らないファイル（`tools/quality/`・`docs/rules/review/` など）は、どの言語のプロジェクトにも同じものを入れる。
+- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。レビュー観点は `template/docs/rules/review/` にある。
 
 ## 検査を弱めない
 
-検査に通らないときは、コードを直す。検査のほうを弱めない。`tools/quality/guard.py` が commit ごとに次を見つけて止める。
+できるプロジェクトの規約（`template/AGENTS.md.jinja` の「検査を弱めない」）は、ここでも `template/` の下のファイルに効く。`git commit` のフックで `template/tools/quality/guard.py --root template` が動く。
 
-- **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
-- **検査の設定を弱めない・テストを減らさない。** 次の変更には、commit message に `Quality-Ack: <理由>` の行が要る。
-  - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI・`.jscpd.json` の修正や削除
-  - Python: `pyproject.toml` の ruff・ty・pytest・coverage の設定を弱める変更
-  - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
-  - テストのファイルの削除や、テストを減らす変更
-- **AI は `Quality-Ack` を自分で書かない。** 必要なときは、どの変更がなぜ必要かを説明して、人間に commit してもらうか、その commit について明示的な許可をもらう。Proposal の承認は、個々の `Quality-Ack` の許可にはならない。
-- **`--no-verify` でフックを飛ばさない。** CI が動かない環境では、フックが最後の砦になる。
+- **AI は `Quality-Ack` を自分で書かない。** 必要なときは、どの変更がなぜ必要かを説明して、人間に commit してもらうか、その commit について明示的な許可をもらう。
+- **`--no-verify` でフックを飛ばさない。**
 
-## AI ツールごとの使い方
+## 版を出す
 
-- **Claude Code・Codex**: このファイル（AGENTS.md）を読む。
-- **GitHub Copilot**: `.github/copilot-instructions.md` と `.github/instructions/*.instructions.md` を読む。これらは `tools/quality/sync_instructions.py` が AGENTS.md とレビュー観点から生成するので、直接編集しない。
-- **チャット型の AI（M365 Copilot など）**: リポジトリを読めないので、`uv run --no-project python tools/quality/review_prompt.py` が書き出す `review.md` を渡してレビューを頼む。設計の相談には `--docs-only` で前提だけを書き出して渡す。
+1. `template/docs/template-updates.md` に、新しい版の節（変わったこと・プロジェクト側ですること）を書く。
+2. Pull Request を人間がマージしたあと、人間が `main` に `vX.Y.Z` のタグを付ける。`copier update` はタグの版を取り込む。
+3. 会社の GitLab の写しを更新するときは、`python tools/template/changed_files.py <前の版> <新しい版>` で、運ぶファイルと消すファイルの一覧を出す。
 
 ## 知識ドキュメントは OKF で書く
 
-このプロジェクトの知識ドキュメントは `.okf/` の Open Knowledge Format (OKF) v0.3 バンドルに置く。検討や実装を始める前に、必ず次を読むこと。
+このテンプレートの知識ドキュメントは `.okf/` の Open Knowledge Format (OKF) v0.3 バンドルに置く。検討や実装を始める前に、`.okf/index.md`、関係する種別の `index.md`、関係する Decision を読むこと。書き方は `template/AGENTS.md.jinja` の「知識ドキュメントは OKF で書く」と同じ。終わる前に次を実行し、エラーと警告を直す。
 
-1. `.okf/index.md` と、関係する種別の `index.md`
-2. 関係する Decision（過去の判断と理由）
-
-### type の標準（これ以外を使うときは理由を Decision に残す）
-
-| type | 置き場所 | 内容 |
-|---|---|---|
-| Proposal | `.okf/proposals/` | 施策の開始前に人間が承認する提案書 |
-| Decision | `.okf/decisions/` | 採用・不採用などの判断と理由 |
-| Experiment | `.okf/experiments/` | 実験の設定・結果・考察 |
-| Architecture | `.okf/architecture/` | 構成・設計・モデル構造の説明 |
-| Reference | `.okf/references/` | 外部資料・論文・仕様の参照メモ |
-
-### 書き方
-
-- 1ファイル1コンセプト。frontmatter に非空の `type` を必ず書く。雛形は `tools/okf/templates/` にある。
-- `generated: { by: "<tool>/<model>", at: "<UTC の日時>" }` を自分の名義で書く（例: `claude/<model>`、`codex/<model>`）。意味が変わらない整形では更新しない。
-- 出典のない事実は書かない。`sources` に出典を書き、主張には脚注（ラベルは `sources[].id`）を付ける。
-- `verified` は、人間が確認して自分の id（`human:<id>`）を明示したときだけ追記する。推測で付けない。
-- 既存ファイルを更新するときは、他者が書いたキー・`verified` 履歴・本文を保つ。
-- パス系フィールド（`resource` など）は先頭 `/` で書く。本文のリンクはファイルからの相対パスで書く。
-- 変更したら、そのディレクトリの `index.md` と `.okf/log.md`（日付の新しい順）を更新する。
-- 終わる前に上の検証を実行し、エラーと警告を直す。
-
-### 人間の承認
+```bash
+uv run --no-project --with pyyaml python template/tools/okf/validate.py .okf --strict
+```
 
 - Proposal は人間の承認を得てから実行に移す。承認後に Decision を書く。
 - 勝手に既存ドキュメントを書き換えない。書き直しは提案して承認を得てから行う。

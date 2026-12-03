@@ -1,14 +1,31 @@
-# GitLab 用の CI。処理は .github/workflows/ci.yml と同じ。
+# GitLab 用の CI。処理は GitHub Actions の版と同じ。
 # 社内の GitLab では動作を確認していない。Runner で使えるイメージと、
+{%- if language == 'java' %}
+# プロキシ（Gradle が Maven Central に、uv が PyPI に出られるか、社内の CA 証明書が要るか）に合わせて直すこと。
+{%- else %}
 # プロキシ（pip と uv が PyPI に出られるか、社内の CA 証明書が要るか）に合わせて直すこと。
+{%- endif %}
 # Runner が使えないあいだは、このファイルを置かない（pre-commit と pre-push が最後の砦になる）。
 check:
+{%- if language == 'java' %}
+  image: eclipse-temurin:21-jdk
+{%- else %}
   image: python:3.12
+{%- endif %}
   variables:
     # 変更した行のカバレッジと guard が、main との差分を見るため
     GIT_DEPTH: "0"
   before_script:
+{%- if language == 'java' %}
+    - apt-get update && apt-get install -y --no-install-recommends git curl ca-certificates
+    - curl -LsSf https://astral.sh/uv/install.sh | sh
+    - export PATH="$HOME/.local/bin:$PATH"
+{%- else %}
     - pip install uv
+{%- endif %}
+{%- if language == 'python' %}
+    - uv sync
+{%- endif %}
     - git fetch origin main
   script:
     # 重複の検出 (jscpd) は Node が要る。このイメージには無いので、check.py は飛ばして警告する

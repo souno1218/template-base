@@ -1,0 +1,27 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # 変更した行のカバレッジと guard が、main との差分を見るため
+          fetch-depth: 0
+{%- if language == 'java' %}
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
+{%- endif %}
+      - uses: astral-sh/setup-uv@v5
+{%- if language == 'python' %}
+      - run: uv sync
+{%- endif %}
+      # 検査はすべて tools/quality/check.py が回す (pre-commit・pre-push と同じもの)
+      - run: uv run --no-project python tools/quality/check.py
+      # 検査の道具そのもののテスト
+      - run: uv run --no-project --with pytest --with pyyaml pytest -q -o addopts="" tools/quality/tests
