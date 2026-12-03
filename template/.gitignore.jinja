@@ -1,0 +1,36 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+.idea/
+.vscode/
+*.log
+# tools/quality/review_prompt.py の出力
+/review.md
+/review-*.md
+# tools/quality の道具 (Python) が作るもの
+__pycache__/
+*.py[cod]
+.pytest_cache/
+{%- if language == 'python' %}
+# Python
+.venv/
+.ruff_cache/
+dist/
+build/
+*.egg-info/
+coverage.xml
+.coverage
+.coverage.*
+htmlcov/
+{%- endif %}
+{%- if language == 'java' %}
+# Gradle
+.gradle/
+build/
+buildSrc/.gradle/
+buildSrc/build/
+!gradle/wrapper/gradle-wrapper.jar
+*.iml
+out/
+{%- endif %}

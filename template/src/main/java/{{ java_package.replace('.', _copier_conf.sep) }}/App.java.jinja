@@ -1,0 +1,17 @@
+package {{ java_package }};
+
+/** プロジェクトの入口。 */
+public final class App {
+
+  private App() {}
+
+  /** 2 つの整数の和を返す。テンプレートの動作確認用で、プロジェクトを始めたら消してよい。 */
+  public static int add(int left, int right) {
+    return left + right;
+  }
+
+  /** 動作確認のために和を表示する。 */
+  public static void main(String[] args) {
+    System.out.println(add(1, 2));
+  }
+}

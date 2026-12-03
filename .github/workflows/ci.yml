@@ -1,17 +1,37 @@
+# テンプレートのリポジトリ自体の CI。できるプロジェクトの CI は template/.github/workflows/ にある。
 name: ci
 on:
   push:
   pull_request:
 jobs:
-  check:
+  template:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          # 変更した行のカバレッジと guard が、main との差分を見るため
+          # 前の版 (タグ) からの更新と、guard が main との差分を見るため
           fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: gradle/actions/setup-gradle@v4
       - uses: astral-sh/setup-uv@v5
-      # 検査はすべて tools/quality/check.py が回す (pre-commit・pre-push と同じもの)
-      - run: uv run --no-project python tools/quality/check.py
-      # 検査の道具そのもののテスト
-      - run: uv run --no-project --with pytest --with pyyaml pytest -q -o addopts="" tools/quality/tests
+      - run: uv run --no-project --with ruff==0.17.6 ruff check .
+      - run: uv run --no-project --with ruff==0.17.6 ruff format --check .
+      - run: uv run --no-project --with pyyaml python template/tools/okf/validate.py .okf --strict
+      - run: uv run --no-project --with pyyaml python template/tools/okf/validate.py template/.okf --strict
+      - run: uv run --no-project python template/tools/quality/guard.py --root template --pre-push
+      # 言語と CI の組み合わせごとに、選んだファイルだけが入るか
+      - run: uv run --no-project --with copier==9.19.1 --with pytest pytest -q -p no:cacheprovider tools/template/tests
+      # 言語ごとにプロジェクトを作り、push までの検査と、検査の道具のテストを回す
+      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py
+      # 最新の版 (タグ) から作ったプロジェクトを、この版に copier update できるか
+      - name: update from the latest tag
+        run: |
+          tag=$(git describe --tags --abbrev=0 2>/dev/null || true)
+          if [ -z "$tag" ]; then
+            echo "タグが無いので、更新の検査を飛ばす"
+          else
+            uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --update-from "$tag"
+          fi

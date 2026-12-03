@@ -1,0 +1,22 @@
+# テンプレートのリポジトリの道具 (tools/template) の lint と整形。
+# ルールは、できるプロジェクトと同じ (template/pyproject.toml.jinja の [tool.ruff])。
+line-length = 100
+target-version = "py312"
+# template/ の中は、テンプレートから作ったプロジェクトで検査する (tools/template/check_template.py)
+extend-exclude = ["./template"]
+force-exclude = true
+
+[lint]
+select = [
+    "E", "F", "W", "I", "UP", "B", "SIM", "RUF",
+    "N", "C90", "PL", "RET", "PIE", "ARG", "ERA", "PT", "PGH",
+]
+# 日本語の全角文字（括弧・句読点）を docstring やコメントに書くため無効にする
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[lint.per-file-ignores]
+# テストでは期待値を数値で直接書く
+"tools/template/tests/**" = ["PLR2004"]
+
+[lint.mccabe]
+max-complexity = 10

@@ -1,0 +1,72 @@
+[project]
+name = "{{ project_name }}"
+version = "0.1.0"
+description = ""
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "diff-cover>=11.0.5",
+    "pre-commit>=3.7",
+    "pytest>=8.0",
+    "pytest-cov>=7.1.0",
+    "pyyaml>=6.0",
+    "ruff>=0.6",
+    "ty>=0.0.107",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/{{ package_name }}"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests", "tools"]
+# tools/okf は外部から取り込んだ検証ツールなので検査しない
+extend-exclude = ["tools/okf"]
+# pre-commit はファイル名を直接渡すので、これが無いと extend-exclude が効かない
+force-exclude = true
+
+[tool.ruff.lint]
+select = [
+    "E", "F", "W", "I", "UP", "B", "SIM", "RUF",
+    "N",    # 命名規則
+    "C90",  # 関数の複雑さ (mccabe)
+    "PL",   # 引数・分岐・return の多さなど (pylint)
+    "RET",  # 不要な else や return
+    "PIE",  # 不要な pass や重複した定義
+    "ARG",  # 使わない引数
+    "ERA",  # コメントアウトしたコード
+    "PT",   # pytest の書き方
+    "PGH",  # コードを指定しない noqa / type: ignore
+]
+# 日本語の全角文字（括弧・句読点）を docstring やコメントに書くため無効にする
+ignore = ["RUF001", "RUF002", "RUF003"]
+
+[tool.ruff.lint.per-file-ignores]
+# テストでは期待値を数値で直接書く
+"tests/**" = ["PLR2004"]
+
+[tool.ruff.lint.mccabe]
+max-complexity = 10
+
+[tool.ty.environment]
+python-version = "3.12"
+
+[tool.ty.src]
+include = ["src", "tests", "tools/quality"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# カバレッジ（分岐を含む）を毎回測り、diff-cover が読む coverage.xml を書く
+addopts = ["--cov", "--cov-report=xml", "--cov-report=term-missing:skip-covered"]
+
+[tool.coverage.run]
+branch = true
+source = ["src"]
