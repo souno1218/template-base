@@ -1,8 +1,16 @@
 # GitLab 用の CI。処理は .github/workflows/ci.yml と同じ。
 # 社内の GitLab では動作を確認していない。Runner で使えるイメージと、
-# プロキシ（pip が PyPI に出られるか、社内の CA 証明書が要るか）に合わせて直すこと。
-okf:
+# プロキシ（pip と uv が PyPI に出られるか、社内の CA 証明書が要るか）に合わせて直すこと。
+# Runner が使えないあいだは、このファイルを置かない（pre-commit と pre-push が最後の砦になる）。
+check:
   image: python:3.12
+  variables:
+    # 変更した行のカバレッジと guard が、main との差分を見るため
+    GIT_DEPTH: "0"
+  before_script:
+    - pip install uv
+    - git fetch origin main
   script:
-    - pip install pyyaml
-    - python tools/okf/validate.py .okf --strict
+    # 重複の検出 (jscpd) は Node が要る。このイメージには無いので、check.py は飛ばして警告する
+    - uv run --no-project python tools/quality/check.py
+    - uv run --no-project --with pytest --with pyyaml pytest -q -o addopts="" tools/quality/tests
