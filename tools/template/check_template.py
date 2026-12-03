@@ -93,7 +93,12 @@ def update_project(project: Path) -> bool:
     if leftovers:
         print(f"[template] {project.name}: 衝突が残った: {leftovers}", file=sys.stderr)
         return False
-    git_commit(project, "テンプレートを更新する")
+    # 同じ版への更新 (タグを付けた commit の CI など) では、変わるものが無い
+    changed = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=project, check=True, capture_output=True, text=True
+    ).stdout
+    if changed:
+        git_commit(project, "テンプレートを更新する")
     return True
 
 
