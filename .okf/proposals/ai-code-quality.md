@@ -4,7 +4,7 @@ title: AI が書くコードの質を、言語ごとに切り替わる検査と�
 description: 命名・構造・冗長さ・テストの抜けを、言語を検出して切り替わる機械の検査と AI レビューの観点で底上げし、家と会社のどちらの環境でも同じ基準が効くようにする施策。
 tags: [quality, ai, testing, architecture, java, python]
 status: draft
-generated: { by: "claude/claude-code", at: "2026-12-03T09:40:43Z" }
+generated: { by: "claude/claude-code", at: "2026-12-03T09:54:52Z" }
 sources:
   - id: diff-cover
     resource: https://github.com/Bachmann1234/diff_cover
@@ -184,25 +184,32 @@ M365 Copilot には `.md` や `.txt` のファイルを入れられる（2026-12
 
 今の構成（施策を registry で差し込み、本体は試作に依存しない）を保ち、層は足さない。品質の検査とレビュー観点は、本体（`src/project_name/`）にだけ適用し、施策の試作（`experiments/`）には適用しない。
 
-## 各リポジトリに入れるもの
+## テンプレートの構成（Copier で試す）
 
-| リポジトリ | 入れるもの |
-|---|---|
-| template-base | `check.py` とプロファイルの仕組み、抑制と設定変更の検査、jscpd、`sync_instructions.py`、`review_prompt.py`、共通のレビュー観点、用語集とモジュールの地図の雛形 |
-| template-python | Python のプロファイル、ruff のルールの拡張、diff-cover、import-linter、mutmut、Hypothesis、Python のレビュー観点 |
-| template-java（新規） | Java のプロファイル、Gradle のラッパー、表の道具一式、Java のレビュー観点 |
-| クリーンアーキテクチャ版（新規） | 上の「クリーンアーキテクチャのテンプレート」の追加分 |
-| template-ml-research | 家専用の範囲で、`check.py` とレビュー観点を本体に適用する。会社向けの仕組みは入れない |
+言語とアーキテクチャの違うテンプレートを別々のリポジトリに分けず、template-base を Copier のテンプレートにして、作るときの質問で選ばせる。使いにくければ、別のリポジトリに分ける運用に戻す（2026-12-03 に人間が判断）。
 
-新規のリポジトリは、人間が作るか、作ることを AI に指示する。
+| 質問 | 選択肢 | 選んだときに入るもの |
+|---|---|---|
+| `project_name`、`package_name` | 自由 | 名前を書き換える手作業が要らなくなる |
+| `language` | `python` / `java` / `none` | 言語のプロファイル、検査の道具一式、言語のレビュー観点 |
+| `architecture` | `standard` / `clean`（`java` のときだけ聞く） | `clean` なら、上の「クリーンアーキテクチャのテンプレート」の追加分 |
+| `ci` | `github` / `gitlab` / `none` | CI の設定。会社では Runner が使えるまで `none` |
+
+どの選択肢でも入るもの: OKF、`check.py` とプロファイルの仕組み、抑制と設定変更の検査、jscpd、`sync_instructions.py`、`review_prompt.py`、共通のレビュー観点、用語集とモジュールの地図の雛形。
+
+- **取り込み方**: 会社の PC から GitHub に接続できれば、公開リポジトリから直接 `copier copy` と `copier update` をする。接続できなければ、会社の GitLab にテンプレートのリポジトリを置き、版ごとにタグを付けて使う。そのために、家の側で「前の版から変わったファイルと消えたファイルの一覧」を出すスクリプトを用意する。
+- **更新メモ**: テンプレートの版ごとに「何が変わり、プロジェクト側で何をすればよいか」を書く。`copier update` のあと、衝突やルールの追加による違反は、AI がこれを読んで直す。
+- **テンプレートの検査**: 選択肢の組み合わせごとに実際にプロジェクトを作り、`check.py` を通ることを家の GitHub Actions で確かめる。
+- **template-python**: 段階 2 で中身を template-base の `language: python` に移す。移したあと template-python をどうするかは人間が決める。
+- **template-ml-research**: 家専用で仕組みが大きく異なるので、Copier にまとめず別のリポジトリのままにする。家専用の範囲で、`check.py` とレビュー観点を本体に適用する。会社向けの仕組みは入れない。
 
 ## 段階
 
 | 段階 | 内容 |
 |---|---|
 | 1 | template-python: ruff のルールの拡張、抑制と設定変更の検査、diff-cover、jscpd |
-| 2 | template-base: `check.py` とプロファイルの仕組み、共通のレビュー観点、`review_prompt.py`、`sync_instructions.py`。template-python を `check.py` に移す。template-java を作る |
-| 3 | 用語集とモジュールの地図、依存の向きの検査（import-linter、ArchUnit）、ミューテーションテスト、クリーンアーキテクチャ版 |
+| 2 | template-base を Copier のテンプレートにする。`check.py` とプロファイルの仕組み、共通のレビュー観点、`review_prompt.py`、`sync_instructions.py`。template-python の中身を `language: python` に移し、`language: java`（Gradle）を足す。組み合わせごとの検査と、更新メモの仕組みを作る |
+| 3 | 用語集とモジュールの地図、依存の向きの検査（import-linter、ArchUnit）、ミューテーションテスト、`architecture: clean` |
 
 段階ごとに Pull Request（GitHub）にし、人間がマージしてから次に進む。
 
@@ -214,19 +221,21 @@ M365 Copilot には `.md` や `.txt` のファイルを入れられる（2026-12
 - 検査の種類ごとに「わざと悪くしたサンプル」を用意し、`check.py` がそれぞれを検出することをテストで確かめる。例: 使わない変数、重複したブロック、層をまたぐ import、テストのない分岐、テストで検出されない変更（ミューテーション）、理由のない抑制コメント。
 - 通常の変更で、pre-commit が 30 秒以内に終わる。
 - `review_prompt.py` の出力を M365 Copilot に貼り、観点ごとの指摘が返ってくることを人間が1回確かめる。
+- 選択肢の組み合わせごとに、`copier copy` で作ったプロジェクトが `check.py` を通り、前の版から `copier update` で更新できる。
 
 ## 中止・縮小の条件
 
 - 誤検出が多く、抑制コメントが増え続けるときは、そのルールを外すか、ラチェットの基準を見直す。
 - 会社の規程で、テンプレートの持ち込みや M365 Copilot へのコードの貼り付けが許されないときは、該当する部分を外す。
+- Copier が使いにくいと人間が判断したときは、言語とアーキテクチャごとに別のリポジトリに分ける運用に戻す。
 
 # 未決事項
 
 1. 会社の GitLab の CI（Runner）: 今は使えない（2026-12-03 に人間が回答）。この前提で設計する。使えるようになったら、`.gitlab-ci.yml` から `check.py` を呼ぶジョブを足す。
 2. 会社のプロジェクトの言語: 一部が Java と Gradle で、ほかの言語のものもある（2026-12-03 に人間が回答）。Java のプロファイルは Gradle を先に作り、Maven は必要になったら足す。言語のプロファイルの仕組みは、Java と Python に限らず足せる形を保つ。
-3. 会社への持ち込み: テンプレートの持ち込みは問題ない。会社の PC には uv が入っている。zip や git bundle では渡せないので、ファイルを1つずつ渡している（いずれも 2026-12-03 に人間が回答）。会社の PC から GitHub に接続できるかは未確認で、これによってテンプレートの取り込み方が変わる（未決事項 5）。
+3. 会社への持ち込み: テンプレートの持ち込みは問題ない。会社の PC には uv が入っている。zip や git bundle では渡せないので、ファイルを1つずつ渡している（いずれも 2026-12-03 に人間が回答）。テンプレートのリポジトリは公開なので、会社の PC から GitHub に接続できれば認証なしで取り込める。接続できるかは未確認。
 4. クリーンアーキテクチャ版で、Presenter や mapper をどこまで省くか。先輩と相談して決める。
-5. 種類の違うテンプレート（言語・アーキテクチャ）を、別のリポジトリにするか、作るときに選ばせる道具（Copier など）で1つにまとめるか。段階 2 で比べて決める。
+5. テンプレートの分け方: Copier で1つにまとめて試し、使いにくければ別のリポジトリに戻す（2026-12-03 に人間が判断）。Copier の仕様（質問の条件、ファイルの出し分け、`copier update` の衝突の扱い）は、段階 2 の始めに一次資料で確かめる。
 6. 道具の仕様（Copilot の指示ファイルの形式、ArchUnit・import-linter・PIT などの機能）は、導入するときに一次資料で確かめる。この Proposal を書いた時点では、diff-cover 以外の資料を取得できていない。
 
 # 承認
