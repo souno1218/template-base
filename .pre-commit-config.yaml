@@ -13,7 +13,8 @@ repos:
         always_run: true
       - id: template-okf
         name: テンプレートの知識ドキュメント (.okf) の検証
-        entry: uv run --no-project --with pyyaml python template/tools/okf/validate.py .okf --strict
+        # テンプレート自体の .okf と、作るプロジェクトに入る template/.okf (描画する前) の両方
+        entry: uv run --no-project --with pyyaml bash -c 'python template/tools/okf/validate.py .okf --strict && python template/tools/okf/validate.py template/.okf --strict'
         language: system
         pass_filenames: false
         always_run: true

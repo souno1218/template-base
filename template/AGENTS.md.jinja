@@ -33,7 +33,8 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
   uv run --no-project python tools/quality/check.py --fix    # 整形などを直してから検査する
   ```
 - コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
-- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。
+- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを、モジュールの地図（`.okf/architecture/module-map.md`）と検索で確かめる。機能のディレクトリを足す・消す・名前を変えたら、地図も直す（食い違うと commit のときに止まる）。
+- 名前は用語集（`.okf/references/glossary.md`）に従う。新しいドメインの用語は、コードを書く前に用語集に足す。
 - 依存の向き（モジュールの分け方と、許す依存の向き）は `.okf/architecture/dependencies.md` に宣言し、
 {%- if language == 'python' %} `pyproject.toml` の `[tool.importlinter]` で検査する。
 {%- elif language == 'java' %} `ArchitectureTest.java`（ArchUnit）で検査する。

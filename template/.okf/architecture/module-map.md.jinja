@@ -1,0 +1,34 @@
+---
+type: Architecture
+title: モジュールの地図
+description: どこに何があるかの一覧。新しい関数やクラスを書く前に、同じ働きのものが既にないかを、ここと検索で確かめる。
+tags: [architecture, modules]
+generated: { by: "claude/claude-code", at: "2026-12-04T10:00:00Z" }
+---
+
+# 概要
+
+コードのどこに何があるかの一覧。新しい関数やクラスを書く前に、この表と検索で、同じ働きのものが既にないかを確かめる。
+
+- 「場所」には、パッケージと、その直下の機能のディレクトリを、すべて `` `パス/` `` の形で書く。機能を足す・消す・名前を変えたら、この表も一緒に直す。食い違うと、commit のときに `tools/quality/module_map.py` が止める。
+- 「使い回す部品」には、ほかの機能からも使ってよい関数やクラスを書く。ここに無いものを使い回したくなったら、ここに足すか、置き場所を見直す。
+- 機能のあいだで許す依存の向きは、[依存の向き](dependencies.md)にある。
+
+# 構造
+
+| 場所 | 役割 | 使い回す部品 |
+|---|---|---|
+{%- if language == 'python' %}
+| `src/{{ package_name }}/` | パッケージ。機能はこの直下のディレクトリに分ける | なし |
+| `tests/` | テスト。`tests/quality/` は、検査の設定そのもののテスト | なし |
+{%- elif language == 'java' %}
+| `src/main/java/{{ java_package.replace('.', '/') }}/` | パッケージ。機能はこの直下のパッケージに分ける | なし |
+| `src/test/java/{{ java_package.replace('.', '/') }}/` | テスト。`ArchitectureTest` は依存の向きの検査 | なし |
+{%- else %}
+| <場所> | <役割> | <ほかの機能からも使ってよい関数やクラス> |
+{%- endif %}
+
+# 関連
+
+- [依存の向き](dependencies.md)
+- [用語集](../references/glossary.md)

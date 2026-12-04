@@ -19,6 +19,13 @@ run = ["uv run --no-project python tools/quality/sync_instructions.py --check"]
 fix = ["uv run --no-project python tools/quality/sync_instructions.py"]
 
 [[checks]]
+name = "module-map"
+stage = "commit"
+# モジュールの地図 (.okf/architecture/module-map.md) が、パッケージと機能のディレクトリに合っているか
+run = ["uv run --no-project python tools/quality/module_map.py"]
+when_exists = "src"
+
+[[checks]]
 name = "okf"
 stage = "commit"
 run = ["uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict"]
