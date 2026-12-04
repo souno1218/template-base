@@ -5,10 +5,11 @@
 1. 理由のない抑制コメントの追加。抑制するときは、同じ行に ` -- 理由` を書く
    (例: `import foo  # noqa: F401 -- 再エクスポートのため`)。pytest の skip / xfail は
    `reason=` を書いてもよい。これは Quality-Ack では通さない。
-2. 検査の設定の変更 (pyproject.toml の ruff・ty・pytest・coverage の表、
+2. 検査の設定の変更 (pyproject.toml の ruff・ty・pytest・coverage・importlinter の表、
    pre-commit・CI・jscpd の設定、このディレクトリのツールと設定、Java の buildSrc と
-   config/ の検査の設定、build.gradle から検査の plugin を外す変更)。pyproject.toml で
-   厳しくする方向の変更 (ルールを足す、無視を外す、基準を上げる) は通す。
+   config/ の検査の設定、build.gradle から検査の plugin を外す変更、依存の向きの検査
+   ArchitectureTest.java)。pyproject.toml で厳しくする方向の変更 (ルールや契約を足す、
+   無視を外す、基準を上げる) は通す。
 3. テストの削除 (テストのファイルを消す、テストの関数を減らす)。
 
 2 と 3 は、人間が確認したうえで commit message に `Quality-Ack: <理由>` の行を書けば通る。
@@ -54,7 +55,7 @@ SUPPRESSIONS: dict[str, list[re.Pattern[str]]] = {
 
 TEST_DEFS: dict[str, re.Pattern[str]] = {
     ".py": re.compile(r"^\s*(async\s+)?def\s+test_"),
-    ".java": re.compile(r"@(Test|ParameterizedTest|RepeatedTest)\b"),
+    ".java": re.compile(r"@(Test|ParameterizedTest|RepeatedTest|ArchTest)\b"),
 }
 
 TEST_PATHS = ("tests/*", "src/test/*")
@@ -70,6 +71,7 @@ PROTECTED_PATHS = (
     "buildSrc/*",
     "config/checkstyle/*",
     "config/pmd/*",
+    "src/test/java/*ArchitectureTest.java",
 )
 
 # この行を消すと検査が外れる、というファイルと行の印
@@ -79,10 +81,11 @@ PROTECTED_LINES: dict[str, str] = {
 }
 
 # pyproject.toml の中で見張る表
-PROTECTED_TABLES = ("tool.ruff", "tool.ty", "tool.pytest", "tool.coverage")
+PROTECTED_TABLES = ("tool.ruff", "tool.ty", "tool.pytest", "tool.coverage", "tool.importlinter")
 
 # 値を足すと厳しくなる配列のキーと、値を外すと厳しくなる配列のキー。キーの最後の要素で判定する
-STRICTER_WHEN_ADDED = {"select", "extend-select", "addopts", "include"}
+# contracts は import-linter の契約 (契約を足すのは通し、変える・消すのは止める)
+STRICTER_WHEN_ADDED = {"select", "extend-select", "addopts", "include", "contracts"}
 STRICTER_WHEN_REMOVED = {"ignore", "extend-ignore", "exclude", "extend-exclude"}
 # 数値を下げると厳しくなる / 上げると厳しくなるキー
 STRICTER_WHEN_LOWER = {

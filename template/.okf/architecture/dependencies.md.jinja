@@ -1,0 +1,36 @@
+---
+type: Architecture
+title: 依存の向き
+description: このプロジェクトのモジュールの分け方と、許す依存の向き。機械の検査の設定は、この宣言に合わせる。
+tags: [architecture, dependencies]
+generated: { by: "claude/claude-code", at: "2026-12-04T04:00:00Z" }
+---
+
+# 概要
+
+コードは機能ごとのディレクトリ（パッケージ）に分ける。テンプレートの既定は、次の 2 つの決まりだけ。構成を変えたり決まりを足したりするときは、このファイルと機械の検査の設定を一緒に直し、選んだ構成と理由を Decision に書く。
+
+| 決まり | 理由 |
+|---|---|
+| 機能（パッケージの直下のモジュール）のあいだで、依存が循環しない | 循環すると、片方だけを直す・試す・消すことができなくなる |
+| ドメイン（`<機能>/domain`）は、IO（DB・ネットワーク・プロセス）・フレームワーク・adapters に依存しない | 業務の決まりを、IO なしでテストでき、IO の道具を替えても直さずに済むようにする |
+
+インターフェースは、外部 IO の境界か、実装が 2 つ目になったときだけ作る。
+
+# 構造
+
+{% if language == 'python' -%}
+- 検査: import-linter。契約は `pyproject.toml` の `[tool.importlinter]` にあり、push の前に `lint-imports` が動く（`tools/quality/profiles/python.toml`）。
+- ドメインをパッケージの直下（`{{ package_name }}/domain/`）に置くなら、`source_modules` に `{{ package_name }}.domain` を入れた契約を足す（既定の契約は `{{ package_name }}.<機能>.domain` だけを見る）。
+- 契約を足すのは自由。契約を変える・消すには、commit message に `Quality-Ack` が要る。
+{%- elif language == 'java' -%}
+- 検査: ArchUnit。規則は `src/test/java/{{ java_package.replace('.', '/') }}/ArchitectureTest.java` にあり、テストとして push の前に動く。
+- 規則は、該当するクラスがまだ無くても通る（`allowEmptyShould(true)`）。
+- `ArchitectureTest.java` を変える・消すには、commit message に `Quality-Ack` が要る。
+{%- else -%}
+- 検査: まだ無い。言語を決めたら、言語のプロファイル（`tools/quality/profiles/`）と一緒に、この決まりを検査する設定を足す。
+{%- endif %}
+
+# 関連
+
+- 共通のレビュー観点（`docs/rules/review/common.md`）の「構造と設計」

@@ -213,6 +213,59 @@ def test_root_option_ignores_paths_outside_root(repo: Path) -> None:
     assert check_staged_in(repo, "template").returncode == 0
 
 
+IMPORTLINTER = """
+[tool.importlinter]
+root_package = "pkg"
+
+[[tool.importlinter.contracts]]
+name = "循環しない"
+type = "acyclic_siblings"
+ancestors = ["pkg"]
+"""
+
+EXTRA_CONTRACT = """
+[[tool.importlinter.contracts]]
+name = "domain は adapters に依存しない"
+type = "forbidden"
+source_modules = ["pkg.**.domain"]
+forbidden_modules = ["pkg.**.adapters"]
+"""
+
+
+def test_adding_import_contract_passes(repo: Path) -> None:
+    write(repo, "pyproject.toml", PYPROJECT + IMPORTLINTER)
+    commit(repo, "importlinter")
+    write(repo, "pyproject.toml", PYPROJECT + IMPORTLINTER + EXTRA_CONTRACT)
+    assert check_staged(repo).returncode == 0
+
+
+def test_removing_import_contract_needs_ack(repo: Path) -> None:
+    write(repo, "pyproject.toml", PYPROJECT + IMPORTLINTER + EXTRA_CONTRACT)
+    commit(repo, "importlinter")
+    write(repo, "pyproject.toml", PYPROJECT + IMPORTLINTER)
+    assert check_staged(repo).returncode == 1
+
+
+def test_loosening_import_contract_needs_ack(repo: Path) -> None:
+    write(repo, "pyproject.toml", PYPROJECT + IMPORTLINTER)
+    commit(repo, "importlinter")
+    loosened = IMPORTLINTER + 'ignore_imports = ["pkg.a -> pkg.b"]\n'
+    write(repo, "pyproject.toml", PYPROJECT + loosened)
+    assert check_staged(repo).returncode == 1
+
+
+def test_modifying_architecture_test_needs_ack(repo: Path) -> None:
+    path = "src/test/java/com/example/ArchitectureTest.java"
+    (repo / path).parent.mkdir(parents=True)
+    rule = "  @ArchTest\n  static final ArchRule A = r();\n"
+    write(repo, path, "class ArchitectureTest {\n" + rule + "}\n")
+    commit(repo, "arch")
+    write(repo, path, "class ArchitectureTest {\n}\n")
+    result = check_staged(repo)
+    assert result.returncode == 1
+    assert "テストを 1 個減らしている" in result.stderr
+
+
 def test_removing_quality_plugin_from_gradle_needs_ack(repo: Path) -> None:
     write(repo, "build.gradle.kts", 'plugins {\n    id("quality-conventions")\n}\n')
     commit(repo, "gradle")

@@ -22,6 +22,12 @@ stage = "commit"
 run = ["uv run ty check"]
 
 [[checks]]
+name = "dependency-direction"
+stage = "push"
+# 契約は pyproject.toml の [tool.importlinter]、宣言は .okf/architecture/dependencies.md
+run = ["uv run lint-imports --no-logo"]
+
+[[checks]]
 name = "test-and-diff-coverage"
 stage = "push"
 # pytest が coverage.xml を書く (pyproject.toml の addopts)

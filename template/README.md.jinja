@@ -66,7 +66,13 @@ uv run --no-project python tools/quality/review_prompt.py      # チャット型
 | commit | `check.py --stage commit`（重複、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- endif %}
 | commit message を書いたあと | `guard.py`（理由のない抑制コメント、検査の設定を弱める変更、テストの削除） |
+{%- if language == 'python' %}
+| push | `check.py --only-stage push`（依存の向き（import-linter）、テスト、変更した行のカバレッジ、push する commit すべての guard） |
+{%- elif language == 'java' %}
+| push | `check.py --only-stage push`（テスト（依存の向きの `ArchitectureTest` を含む）、変更した行のカバレッジ、push する commit すべての guard） |
+{%- else %}
 | push | `check.py --only-stage push`（テスト、変更した行のカバレッジ、push する commit すべての guard） |
+{%- endif %}
 
 {% if language == 'java' -%}
 - 抑制には理由を書く（例: `@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。
