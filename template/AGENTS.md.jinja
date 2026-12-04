@@ -34,6 +34,11 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
   ```
 - コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
 - 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。
+- 依存の向き（モジュールの分け方と、許す依存の向き）は `.okf/architecture/dependencies.md` に宣言し、
+{%- if language == 'python' %} `pyproject.toml` の `[tool.importlinter]` で検査する。
+{%- elif language == 'java' %} `ArchitectureTest.java`（ArchUnit）で検査する。
+{%- else %} 言語を決めたら、検査の設定を足す。
+{%- endif %} 構成を変えるときは、宣言・検査の設定・Decision を一緒に直す。
 
 ## 検査を弱めない
 
@@ -42,8 +47,8 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 - **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
 - **検査の設定を弱めない・テストを減らさない。** 次の変更には、commit message に `Quality-Ack: <理由>` の行が要る。
   - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI・`.jscpd.json` の修正や削除
-  - Python: `pyproject.toml` の ruff・ty・pytest・coverage の設定を弱める変更
-  - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
+  - Python: `pyproject.toml` の ruff・ty・pytest・coverage・importlinter の設定を弱める変更（import-linter の契約を足すのは通る）
+  - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/`・`ArchitectureTest.java` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
   - テストのファイルの削除や、テストを減らす変更
 - **AI は `Quality-Ack` を自分で書かない。** 必要なときは、どの変更がなぜ必要かを説明して、人間に commit してもらうか、その commit について明示的な許可をもらう。Proposal の承認は、個々の `Quality-Ack` の許可にはならない。
 - **`--no-verify` でフックを飛ばさない。** CI が動かない環境では、フックが最後の砦になる。

@@ -11,6 +11,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+from xml.etree import ElementTree
 
 import pytest
 
@@ -110,3 +111,84 @@ def test_compile_detects_bad_sample(tmp_path: Path, sample: str, marker: str) ->
     result = gradle(project, "compileJava")
     assert result.returncode != 0
     assert marker in result.stdout + result.stderr
+
+
+# 依存の向きの検査 (ArchitectureTest) で落ちる例。キーはプロジェクトのパッケージからのパス、
+# 値は中身 ({pkg} をプロジェクトのパッケージ名に置き換える)
+CYCLE = {
+    "qualitysamplea/A.java": (
+        "package {pkg}.qualitysamplea;\n\nimport {pkg}.qualitysampleb.B;\n\n"
+        "public final class A {{\n\n  private A() {{}}\n\n"
+        "  public static int base() {{\n    return 1;\n  }}\n\n"
+        "  public static int value() {{\n    return B.base() + 1;\n  }}\n}}\n"
+    ),
+    "qualitysampleb/B.java": (
+        "package {pkg}.qualitysampleb;\n\nimport {pkg}.qualitysamplea.A;\n\n"
+        "public final class B {{\n\n  private B() {{}}\n\n"
+        "  public static int base() {{\n    return 2;\n  }}\n\n"
+        "  public static int value() {{\n    return A.base() + 1;\n  }}\n}}\n"
+    ),
+}
+DOMAIN_USES_IO = {
+    "qualitysample/domain/UsesSql.java": (
+        "package {pkg}.qualitysample.domain;\n\nimport java.sql.Connection;\n"
+        "import java.sql.SQLException;\n\n"
+        "public final class UsesSql {{\n\n  private UsesSql() {{}}\n\n"
+        "  public static boolean isOpen(Connection connection) throws SQLException {{\n"
+        "    return !connection.isClosed();\n  }}\n}}\n"
+    ),
+}
+DOMAIN_USES_ADAPTERS = {
+    "qualitysample/adapters/Db.java": (
+        "package {pkg}.qualitysample.adapters;\n\n"
+        "public final class Db {{\n\n  private Db() {{}}\n\n"
+        "  public static int read() {{\n    return 1;\n  }}\n}}\n"
+    ),
+    "qualitysample/domain/UsesAdapter.java": (
+        "package {pkg}.qualitysample.domain;\n\nimport {pkg}.qualitysample.adapters.Db;\n\n"
+        "public final class UsesAdapter {{\n\n  private UsesAdapter() {{}}\n\n"
+        "  public static int load() {{\n    return Db.read();\n  }}\n}}\n"
+    ),
+}
+
+
+def project_package(project: Path) -> str:
+    """ArchitectureTest.java の package 文から、プロジェクトのパッケージ名を読む。"""
+    test_file = next((project / "src" / "test" / "java").rglob("ArchitectureTest.java"))
+    for line in test_file.read_text(encoding="utf-8").splitlines():
+        if line.startswith("package "):
+            return line.removeprefix("package ").rstrip(";").strip()
+    raise AssertionError(f"{test_file} に package 文が無い")
+
+
+@pytest.mark.parametrize(
+    ("samples", "rule"),
+    [
+        (CYCLE, "FEATURES_ARE_FREE_OF_CYCLES"),
+        (DOMAIN_USES_IO, "DOMAIN_DOES_NOT_DEPEND_ON_IO"),
+        (DOMAIN_USES_ADAPTERS, "DOMAIN_DOES_NOT_DEPEND_ON_IO"),
+    ],
+)
+def test_architecture_test_detects_violation(
+    tmp_path: Path, samples: dict[str, str], rule: str
+) -> None:
+    project = copy_project(tmp_path / "project")
+    package = project_package(project)
+    base = project / "src" / "main" / "java" / Path(*package.split("."))
+    for name, source in samples.items():
+        path = base / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(source.format(pkg=package), encoding="utf-8")
+    result = gradle(project, "test", "--tests", "*ArchitectureTest")
+    assert result.returncode != 0, result.stdout + result.stderr
+    assert failed_tests(project) == {rule}
+
+
+def failed_tests(project: Path) -> set[str]:
+    """JUnit の結果 (XML) から、失敗したテストの名前を読む。"""
+    failed = set()
+    for report in (project / "build" / "test-results" / "test").glob("*.xml"):
+        for case in ElementTree.parse(report).getroot().iter("testcase"):
+            if case.find("failure") is not None:
+                failed.add(case.get("name", ""))
+    return failed

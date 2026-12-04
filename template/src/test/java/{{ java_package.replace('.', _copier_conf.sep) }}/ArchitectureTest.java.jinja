@@ -1,0 +1,49 @@
+package {{ java_package }};
+
+import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
+import static com.tngtech.archunit.library.dependencies.SlicesRuleDefinition.slices;
+
+import com.tngtech.archunit.core.importer.ImportOption;
+import com.tngtech.archunit.junit.AnalyzeClasses;
+import com.tngtech.archunit.junit.ArchTest;
+import com.tngtech.archunit.lang.ArchRule;
+
+/**
+ * 依存の向きの検査 (ArchUnit)。宣言と理由は .okf/architecture/dependencies.md にある。
+ *
+ * <p>規則を足すのは自由。このファイルを変える・消すには Quality-Ack が要る (tools/quality/guard.py が止める)。
+ * 該当するクラスがまだ無くても通るように、規則には allowEmptyShould(true) を付ける。
+ */
+@AnalyzeClasses(
+    packagesOf = ArchitectureTest.class,
+    importOptions = ImportOption.DoNotIncludeTests.class)
+class ArchitectureTest {
+
+  /** パッケージの直下のパッケージ (機能) のあいだで、依存が循環しない。 */
+  @ArchTest
+  static final ArchRule FEATURES_ARE_FREE_OF_CYCLES =
+      slices()
+          .matching(ArchitectureTest.class.getPackageName() + ".(*)..")
+          .should()
+          .beFreeOfCycles()
+          .allowEmptyShould(true);
+
+  /** ドメイン (domain パッケージ) は、IO・フレームワーク・adapters に依存しない。 */
+  @ArchTest
+  static final ArchRule DOMAIN_DOES_NOT_DEPEND_ON_IO =
+      noClasses()
+          .that()
+          .resideInAPackage("..domain..")
+          .should()
+          .dependOnClassesThat()
+          .resideInAnyPackage(
+              "..adapters..",
+              "java.sql..",
+              "java.net..",
+              "java.nio.file..",
+              "javax.sql..",
+              "jakarta.persistence..",
+              "jakarta.servlet..",
+              "org.springframework..")
+          .allowEmptyShould(true);
+}

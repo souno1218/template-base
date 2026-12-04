@@ -9,6 +9,7 @@ dependencies = []
 [dependency-groups]
 dev = [
     "diff-cover>=11.0.5",
+    "import-linter>=2.17",
     "pre-commit>=3.7",
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
@@ -70,3 +71,27 @@ addopts = ["--cov", "--cov-report=xml", "--cov-report=term-missing:skip-covered"
 [tool.coverage.run]
 branch = true
 source = ["src"]
+
+# 依存の向き (import-linter)。宣言と理由は .okf/architecture/dependencies.md にある。
+# 契約を足すのは自由。変える・消すには Quality-Ack が要る (tools/quality/guard.py が止める)。
+[tool.importlinter]
+root_package = "{{ package_name }}"
+# 標準ライブラリや外部のパッケージ (sqlite3・requests など) への依存も見る
+include_external_packages = true
+
+[[tool.importlinter.contracts]]
+name = "パッケージの直下のモジュール (機能) のあいだで、依存が循環しない"
+type = "acyclic_siblings"
+ancestors = ["{{ package_name }}"]
+
+[[tool.importlinter.contracts]]
+name = "ドメイン (<機能>/domain) は、IO・フレームワーク・adapters に依存しない"
+type = "forbidden"
+# パッケージの直下に domain を置くなら、"{{ package_name }}.domain" を足した契約を別に書く
+source_modules = ["{{ package_name }}.**.domain"]
+forbidden_modules = [
+    "{{ package_name }}.**.adapters",
+    "sqlite3", "socket", "http", "urllib", "subprocess",
+    "requests", "httpx", "sqlalchemy", "django", "flask", "fastapi",
+]
+

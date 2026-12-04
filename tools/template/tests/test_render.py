@@ -20,6 +20,7 @@ LANGUAGE_FILES = {
         "src/sample_app/__init__.py",
         "tests/test_smoke.py",
         "tests/quality/test_lint_rules.py",
+        "tests/quality/test_import_rules.py",
         ".github/instructions/python.instructions.md",
     ],
     "java": [
@@ -31,6 +32,7 @@ LANGUAGE_FILES = {
         "src/main/java/org/sample/app/App.java",
         "src/main/java/org/sample/app/package-info.java",
         "src/test/java/org/sample/app/AppTest.java",
+        "src/test/java/org/sample/app/ArchitectureTest.java",
         "tools/quality/tests/test_java_rules.py",
         ".github/instructions/java.instructions.md",
     ],
@@ -44,6 +46,7 @@ COMMON_FILES = [
     ".gitignore",
     ".pre-commit-config.yaml",
     ".okf/index.md",
+    ".okf/architecture/dependencies.md",
     "tools/quality/check.py",
     "tools/quality/guard.py",
     "docs/rules/review/common.md",
