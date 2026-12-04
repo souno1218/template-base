@@ -2,6 +2,7 @@
 
 ## 2026-12-04
 
+* **Creation**: [モジュールの地図](architecture/module-map.md)と[用語集](references/glossary.md)の雛形を書いた（テンプレートの既定）。
 * **Creation**: [依存の向き](architecture/dependencies.md)の宣言を書いた（テンプレートの既定）。
 
 ## 2026-11-25

@@ -59,9 +59,9 @@ uv run --no-project python tools/quality/review_prompt.py      # チャット型
 | いつ | 検査 |
 |---|---|
 {%- if language == 'python' %}
-| commit | `check.py --stage commit`（ruff・ty、重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+| commit | `check.py --stage commit`（ruff・ty、重複、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- elif language == 'java' %}
-| commit | `check.py --stage commit`（Spotless・Checkstyle・PMD・Error Prone・NullAway、重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+| commit | `check.py --stage commit`（Spotless・Checkstyle・PMD・Error Prone・NullAway、重複、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- else %}
 | commit | `check.py --stage commit`（重複、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- endif %}

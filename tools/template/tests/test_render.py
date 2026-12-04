@@ -47,8 +47,11 @@ COMMON_FILES = [
     ".pre-commit-config.yaml",
     ".okf/index.md",
     ".okf/architecture/dependencies.md",
+    ".okf/architecture/module-map.md",
+    ".okf/references/glossary.md",
     "tools/quality/check.py",
     "tools/quality/guard.py",
+    "tools/quality/module_map.py",
     "docs/rules/review/common.md",
     "docs/template-updates.md",
 ]
