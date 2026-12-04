@@ -58,31 +58,37 @@ _exclude:
   - "*.py[co]"
   - .pytest_cache
   - .ruff_cache
+  # ディレクトリの型は、末尾に / を付けない (付けると、中のファイルだけが外れ、空のディレクトリが残る)
   - |
     {% if language != 'python' %}
     /pyproject.toml
     /.python-version
-    /src/{{ package_name }}/
-    /tests/
+    /src/{{ package_name }}
+    /tests
     /.github/instructions/python.instructions.md
     {% endif %}
   - |
     {% if language != 'java' %}
     /build.gradle.kts
     /settings.gradle.kts
-    /buildSrc/
-    /config/
-    /gradle/
+    /buildSrc
+    /config
+    /gradle
     /gradlew
     /gradlew.bat
-    /src/main/java/
-    /src/test/java/
+    /src/main
+    /src/test
     /tools/quality/tests/test_java_rules.py
     /.github/instructions/java.instructions.md
     {% endif %}
   - |
+    {% if language == 'none' %}
+    /src
+    /.github/instructions
+    {% endif %}
+  - |
     {% if ci != 'github' %}
-    /.github/workflows/
+    /.github/workflows
     {% endif %}
   - |
     {% if ci != 'gitlab' %}

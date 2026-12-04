@@ -89,6 +89,13 @@ def test_only_chosen_files_are_rendered(tmp_path: Path, language: str, ci: str) 
         for name in names:
             assert (name in rendered) == (kind == ci), name
     assert not [name for name in rendered if name.endswith(".jinja") or "{" in name]
+    # 選ばなかった言語のディレクトリが、空のまま残っていない
+    empty = [
+        d.relative_to(project).as_posix()
+        for d in project.rglob("*")
+        if d.is_dir() and not any(d.iterdir())
+    ]
+    assert not empty
 
 
 @pytest.mark.parametrize("language", ["none", "python", "java"])
