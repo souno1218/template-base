@@ -3,6 +3,17 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.4.0
+
+- 変わったこと: 変更した行のミューテーションテストを足した（`tools/quality/mutation.py`、check.py の deep の段。手で回す）。比べる branch から変えた行の変異のうち、テストが見つけた割合が `tools/quality/config.toml` の `mutation_score_fail_under`（既定 80%）を下回ると失敗する。
+  - Python: mutmut。`pyproject.toml` に `[tool.mutmut]` と開発用の依存を足した。生成物の `mutants/` は `.gitignore` に入れた。mutmut は Windows で動かないので、WSL で回す。
+  - Java: PIT。`buildSrc` に gradle-pitest-plugin を足した。
+  - GitHub Actions: 週に 1 回と、手で動かしたとき（workflow_dispatch）に、すべてのコードを対象に回す。
+  - guard: `[tool.mutmut]` の変更に `Quality-Ack` が要る。`# pragma: no mutate` には理由が要る。
+- プロジェクト側ですること:
+  - Python: `uv sync` で mutmut を入れる。`pyproject.toml` と `.gitignore` は衝突しやすいので、`[tool.mutmut]` と `mutants/` が入ったかを確かめる。
+  - 一度 `uv run --no-project python tools/quality/mutation.py --tool <mutmut か pit> --all` で全体を回し、今の割合を見る。基準に届かないなら、生き残った変異を見つけるテストを足していく（基準を下げるのは、人間が決めて `Quality-Ack` を付ける）。
+
 ## v0.3.0
 
 - 変わったこと: 用語集（`.okf/references/glossary.md`）とモジュールの地図（`.okf/architecture/module-map.md`）の雛形を足した。`review_prompt.py` は、この 2 つをレビュー依頼文に含める。

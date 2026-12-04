@@ -21,6 +21,7 @@ LANGUAGE_FILES = {
         "tests/test_smoke.py",
         "tests/quality/test_lint_rules.py",
         "tests/quality/test_import_rules.py",
+        "tests/quality/test_mutation_rules.py",
         ".github/instructions/python.instructions.md",
     ],
     "java": [
@@ -52,6 +53,7 @@ COMMON_FILES = [
     "tools/quality/check.py",
     "tools/quality/guard.py",
     "tools/quality/module_map.py",
+    "tools/quality/mutation.py",
     "docs/rules/review/common.md",
     "docs/template-updates.md",
 ]

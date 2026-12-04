@@ -5,6 +5,7 @@
 // - 冗長さと使っていないコード: PMD (config/pmd/ruleset.xml)
 // - バグの型と null 安全: Error Prone と NullAway (コンパイルのときに止める)
 // - テストとカバレッジ: JUnit と JaCoCo (変更した行のカバレッジは tools/quality/diff_coverage.py)
+// - ミューテーションテスト: PIT (手で回す。変更した行に絞るのは tools/quality/mutation.py)
 
 import net.ltgt.gradle.errorprone.CheckSeverity
 import net.ltgt.gradle.errorprone.errorprone
@@ -16,6 +17,7 @@ plugins {
     jacoco
     id("com.diffplug.spotless")
     id("net.ltgt.errorprone")
+    id("info.solidsoft.pitest")
 }
 
 repositories {
@@ -75,6 +77,19 @@ pmd {
 tasks.test {
     useJUnitPlatform()
     finalizedBy(tasks.jacocoTestReport)
+}
+
+pitest {
+    pitestVersion = "1.30.2"
+    junit5PluginVersion = "1.2.3"
+    // 変異させるクラス。tools/quality/mutation.py は、変更したクラスだけを -PmutationTargets で渡す
+    targetClasses =
+        providers.gradleProperty("mutationTargets").map { it.split(",") }.orElse(listOf("${project.group}.*"))
+    excludedTestClasses = listOf("*ArchitectureTest")
+    outputFormats = listOf("XML")
+    timestampedReports = false
+    // 生き残った変異があっても止めない (判定は tools/quality/mutation.py がする)
+    mutationThreshold = 0
 }
 
 tasks.jacocoTestReport {

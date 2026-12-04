@@ -73,6 +73,11 @@ uv run --no-project python tools/quality/review_prompt.py      # チャット型
 {%- else %}
 | push | `check.py --only-stage push`（テスト、変更した行のカバレッジ、push する commit すべての guard） |
 {%- endif %}
+{%- if language == 'python' %}
+| 手で回す | `check.py --only-stage deep`（変更した行のミューテーションテスト（mutmut）。Windows では WSL で回す） |
+{%- elif language == 'java' %}
+| 手で回す | `check.py --only-stage deep`（変更した行のミューテーションテスト（PIT）） |
+{%- endif %}
 
 {% if language == 'java' -%}
 - 抑制には理由を書く（例: `@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。
@@ -80,7 +85,7 @@ uv run --no-project python tools/quality/review_prompt.py      # チャット型
 - 抑制コメントには理由を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`）。
 {%- endif %}
 - 検査を弱める変更が本当に必要なときは、確認したうえで commit message に `Quality-Ack: <理由>` の行を書く。
-- 変更した行のカバレッジの基準と、比べる branch は `tools/quality/config.toml` にある。
+- 変更した行のカバレッジとミューテーションテストの基準と、比べる branch は `tools/quality/config.toml` にある。
 
 ```bash
 # コミット時にフックがファイルを書き換えたら（Failed になる）、

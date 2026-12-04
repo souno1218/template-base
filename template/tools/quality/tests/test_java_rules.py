@@ -10,6 +10,7 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 from xml.etree import ElementTree
 
@@ -19,7 +20,9 @@ ROOT = Path(__file__).resolve().parents[3]
 # 悪い例は、プロジェクトのパッケージ名に依らないよう、専用のパッケージに置く
 PACKAGE = Path("src/main/java/qualitysamples")
 # NullAway は @NullMarked のパッケージだけを見るので、悪い例のパッケージにも付ける
-PACKAGE_INFO = "@NullMarked\npackage qualitysamples;\n\nimport org.jspecify.annotations.NullMarked;\n"
+PACKAGE_INFO = (
+    "@NullMarked\npackage qualitysamples;\n\nimport org.jspecify.annotations.NullMarked;\n"
+)
 GRADLEW = "gradlew.bat" if os.name == "nt" else "./gradlew"
 
 pytestmark = pytest.mark.skipif(
@@ -192,3 +195,60 @@ def failed_tests(project: Path) -> set[str]:
             if case.find("failure") is not None:
                 failed.add(case.get("name", ""))
     return failed
+
+
+# ミューテーションテスト (tools/quality/mutation.py と PIT) で、生き残る変異が出る例
+MUTATION_CODE = (
+    "package qualitysamples;\n\n"
+    "/** 価格の計算。 */\n"
+    "public final class Pricing {\n\n"
+    "  private static final int DISCOUNT_COUNT = 10;\n\n"
+    "  private Pricing() {}\n\n"
+    "  /** 10 個以上なら 1 割引く。 */\n"
+    "  public static int totalPrice(int unitPrice, int count) {\n"
+    "    int total = unitPrice * count;\n"
+    "    if (count >= DISCOUNT_COUNT) {\n"
+    "      return total * 9 / 10;\n"
+    "    }\n"
+    "    return total;\n"
+    "  }\n}\n"
+)
+# 割引の境目 (10 個) を確かめていない弱いテスト
+WEAK_MUTATION_TEST = (
+    "package qualitysamples;\n\n"
+    "import static org.junit.jupiter.api.Assertions.assertEquals;\n\n"
+    "import org.junit.jupiter.api.Test;\n\n"
+    "class PricingTest {\n\n"
+    "  @Test\n"
+    "  void totalPrice() {\n"
+    "    assertEquals(300, Pricing.totalPrice(100, 3));\n"
+    "  }\n}\n"
+)
+
+
+def git(project: Path, *args: str) -> None:
+    subprocess.run(["git", *args], cwd=project, check=True, capture_output=True)
+
+
+def test_mutation_reports_survivors_on_changed_lines(tmp_path: Path) -> None:
+    project = copy_project(tmp_path / "project")
+    git(project, "init", "-q", "-b", "main")
+    git(project, "add", "-A")
+    git(project, "-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qm", "init")
+    git(project, "update-ref", "refs/remotes/origin/main", "HEAD")
+    add_samples(project, {"Pricing.java": MUTATION_CODE})
+    test_dir = project / "src" / "test" / "java" / "qualitysamples"
+    test_dir.mkdir(parents=True)
+    (test_dir / "PricingTest.java").write_text(WEAK_MUTATION_TEST, encoding="utf-8")
+
+    result = subprocess.run(
+        [sys.executable, "tools/quality/mutation.py", "--tool", "pit"],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert result.returncode == 1, result.stdout + result.stderr
+    pricing = "src/main/java/qualitysamples/Pricing.java"
+    assert f"{pricing}:13 生き残った: totalPrice: changed conditional boundary" in result.stdout
+    assert f"{pricing}:14 テストが無い" in result.stdout
