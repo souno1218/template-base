@@ -49,5 +49,5 @@ generated: { by: "claude/claude-code", at: "2026-12-04T10:00:00Z" }
 
 # 関連
 
-- [モジュールの地図](../architecture/module-map.md)
+- モジュールの地図（`.okf/architecture/module-map.md`）
 - 共通のレビュー観点（`docs/rules/review/common.md`）の「命名」
