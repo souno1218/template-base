@@ -40,7 +40,7 @@ SUPPRESSIONS: dict[str, list[re.Pattern[str]]] = {
     ".py": [
         re.compile(r"#\s*noqa\b"),
         re.compile(r"#\s*(type|ty|pyright):\s*ignore"),
-        re.compile(r"#\s*pragma:\s*no\s*cover"),
+        re.compile(r"#\s*pragma:\s*no\s*(cover|mutate)"),
         re.compile(r"pytest\.mark\.(skip|skipif|xfail)\b"),
         re.compile(r"pytest\.(skip|xfail)\("),
     ],
@@ -81,7 +81,14 @@ PROTECTED_LINES: dict[str, str] = {
 }
 
 # pyproject.toml の中で見張る表
-PROTECTED_TABLES = ("tool.ruff", "tool.ty", "tool.pytest", "tool.coverage", "tool.importlinter")
+PROTECTED_TABLES = (
+    "tool.ruff",
+    "tool.ty",
+    "tool.pytest",
+    "tool.coverage",
+    "tool.importlinter",
+    "tool.mutmut",
+)
 
 # 値を足すと厳しくなる配列のキーと、値を外すと厳しくなる配列のキー。キーの最後の要素で判定する
 # contracts は import-linter の契約 (契約を足すのは通し、変える・消すのは止める)

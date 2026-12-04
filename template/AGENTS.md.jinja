@@ -32,6 +32,13 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
   uv run --no-project python tools/quality/check.py          # push までの検査
   uv run --no-project python tools/quality/check.py --fix    # 整形などを直してから検査する
   ```
+{%- if language != 'none' %}
+- 分岐や計算のあるコードを変えたら、ミューテーションテストも回す（遅いので push の検査には入れていない）。比べる branch から変えた行だけが対象。
+  ```bash
+  uv run --no-project python tools/quality/check.py --only-stage deep
+  ```
+  `[mutation] <ファイル>:<行> 生き残った` は、コードを変えてもテストが落ちなかった箇所を指す。その変異を見つけるテストを足す。変えても結果が変わらない書き方なら、コードのほうを直す。
+{%- endif %}
 - コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
 - 新しい関数やクラスを書く前に、同じ働きのものが既にないかを、モジュールの地図（`.okf/architecture/module-map.md`）と検索で確かめる。機能のディレクトリを足す・消す・名前を変えたら、地図も直す（食い違うと commit のときに止まる）。
 - 名前は用語集（`.okf/references/glossary.md`）に従う。新しいドメインの用語は、コードを書く前に用語集に足す。
@@ -45,10 +52,10 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 
 検査に通らないときは、コードを直す。検査のほうを弱めない。`tools/quality/guard.py` が commit ごとに次を見つけて止める。
 
-- **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
+- **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`# pragma: no mutate`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
 - **検査の設定を弱めない・テストを減らさない。** 次の変更には、commit message に `Quality-Ack: <理由>` の行が要る。
   - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI・`.jscpd.json` の修正や削除
-  - Python: `pyproject.toml` の ruff・ty・pytest・coverage・importlinter の設定を弱める変更（import-linter の契約を足すのは通る）
+  - Python: `pyproject.toml` の ruff・ty・pytest・coverage・importlinter の設定を弱める変更、mutmut の設定の変更（import-linter の契約を足すのは通る）
   - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/`・`ArchitectureTest.java` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
   - テストのファイルの削除や、テストを減らす変更
 - **AI は `Quality-Ack` を自分で書かない。** 必要なときは、どの変更がなぜ必要かを説明して、人間に commit してもらうか、その commit について明示的な許可をもらう。Proposal の承認は、個々の `Quality-Ack` の許可にはならない。

@@ -35,3 +35,9 @@ run = [
     "uv run pytest -q",
     "uv run --no-project --with diff-cover==11.0.5 python tools/quality/diff_coverage.py --report coverage.xml",
 ]
+
+[[checks]]
+name = "mutation"
+stage = "deep"
+# 変えた行のミューテーションテスト (mutmut)。設定は pyproject.toml の [tool.mutmut]
+run = ["uv run python tools/quality/mutation.py --tool mutmut"]

@@ -18,3 +18,9 @@ run = [
     "./gradlew --quiet test jacocoTestReport",
     "uv run --no-project --with diff-cover==11.0.5 python tools/quality/diff_coverage.py --report build/reports/jacoco/test/jacocoTestReport.xml",
 ]
+
+[[checks]]
+name = "mutation"
+stage = "deep"
+# 変えた行のミューテーションテスト (PIT)。設定は buildSrc の quality-conventions
+run = ["uv run --no-project python tools/quality/mutation.py --tool pit"]

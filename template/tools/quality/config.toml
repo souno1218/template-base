@@ -7,6 +7,9 @@ compare_branch = "origin/main"
 # 変更した行のカバレッジの下限 (%)
 diff_cover_fail_under = 90
 
+# 変えた行の変異のうち、テストが見つけなければならない割合 (%)。mutation.py (deep の段) が使う
+mutation_score_fail_under = 80
+
 # review_prompt.py がレビュー依頼文に含める文書 (あるものだけ含める)
 context_docs = [
     ".okf/references/glossary.md",

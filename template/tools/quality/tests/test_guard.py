@@ -14,6 +14,7 @@ import pytest
 GUARD = Path(__file__).resolve().parents[1] / "guard.py"
 NOQA = "# no" + "qa"
 SKIP = "@pytest.mark." + "skip"
+NO_MUTATE = "# pragma: no " + "mutate"
 
 PYPROJECT = """\
 [tool.ruff.lint]
@@ -83,6 +84,13 @@ def test_suppression_without_reason_is_blocked(repo: Path) -> None:
 
 def test_suppression_with_reason_passes(repo: Path) -> None:
     write(repo, "a.py", f"import os  {NOQA}: F401 -- 再エクスポートのため\n")
+    assert check_staged(repo).returncode == 0
+
+
+def test_no_mutate_pragma_without_reason_is_blocked(repo: Path) -> None:
+    write(repo, "a.py", f"LIMIT = 10  {NO_MUTATE}\n")
+    assert check_staged(repo).returncode == 1
+    write(repo, "a.py", f"LIMIT = 10  {NO_MUTATE} -- 外部の仕様で決まった値\n")
     assert check_staged(repo).returncode == 0
 
 
@@ -251,6 +259,19 @@ def test_loosening_import_contract_needs_ack(repo: Path) -> None:
     commit(repo, "importlinter")
     loosened = IMPORTLINTER + 'ignore_imports = ["pkg.a -> pkg.b"]\n'
     write(repo, "pyproject.toml", PYPROJECT + loosened)
+    assert check_staged(repo).returncode == 1
+
+
+MUTMUT = """
+[tool.mutmut]
+source_paths = ["src/"]
+"""
+
+
+def test_excluding_code_from_mutation_needs_ack(repo: Path) -> None:
+    write(repo, "pyproject.toml", PYPROJECT + MUTMUT)
+    commit(repo, "mutmut")
+    write(repo, "pyproject.toml", PYPROJECT + MUTMUT + 'do_not_mutate = ["src/app/*"]\n')
     assert check_staged(repo).returncode == 1
 
 
