@@ -2,6 +2,8 @@
 
 テンプレート (template/) はそのままでは動かせないので、言語ごとにプロジェクトを作って
 tools/quality/check.py と、検査の道具のテスト (tools/quality/tests) を回す。
+Python のプロジェクトの検査が見ない道具 (Java のクリーンアーキテクチャ版の tools/clean など) は、
+ここで lint と型検査をする。
 作業中の (commit していない) 変更も、テンプレートに含めて作る。
 
 使い方 (Copier が要るので、この形で呼ぶ):
@@ -34,6 +36,10 @@ TOOL_TESTS = [
     *("uv", "run", "--no-project", "--with", "pytest", "--with", "pyyaml"),
     *("pytest", "-q", "-o", "addopts=", "tools/quality/tests"),
 ]
+# tools/ の下で、Python のプロジェクトの検査 (ruff・ty) が見るもの。okf は外から取り込んだもの
+TOOLS_CHECKED_ELSEWHERE = {"quality", "okf"}
+RUFF = ["uv", "run", "--no-project", "--with", "ruff==0.17.6", "ruff"]
+TY = ["uv", "run", "--no-project", "--with", "ty==1.1.0", "ty"]
 
 
 def answers(language: str) -> dict[str, str]:
@@ -79,10 +85,37 @@ def git_init(project: Path) -> None:
     git_commit(project, "テンプレートから作る")
 
 
+def extra_tools(project: Path) -> list[str]:
+    """Python のプロジェクトの検査が見ない、道具のディレクトリ (tools/ からの名前の順)。"""
+    tools = project / "tools"
+    if not tools.is_dir():
+        return []
+    return sorted(
+        f"tools/{path.name}"
+        for path in tools.iterdir()
+        if path.is_dir() and path.name not in TOOLS_CHECKED_ELSEWHERE
+    )
+
+
+def check_extra_tools(project: Path) -> bool:
+    """道具を、できるプロジェクトと同じ ruff のルール (ruff.toml) と ty で検査する。"""
+    paths = extra_tools(project)
+    if not paths:
+        return True
+    config = ["--config", str(ROOT / "ruff.toml")]
+    commands = [
+        [*RUFF, "check", *config, *paths],
+        [*RUFF, "format", "--check", *config, *paths],
+        # 道具は tools/quality の部品 (module_map など) を import する
+        [*TY, "check", "--python-version", "3.12", "--extra-search-path", "tools/quality", *paths],
+    ]
+    return all([run(command, project) for command in commands])
+
+
 def check_project(project: Path, *, quick: bool) -> bool:
     if quick:
         return run([*CHECK, "--stage", "commit"], project)
-    return run(CHECK, project) and run(TOOL_TESTS, project)
+    return run(CHECK, project) and run(TOOL_TESTS, project) and check_extra_tools(project)
 
 
 def update_project(project: Path, data: dict[str, str]) -> bool:
