@@ -1,0 +1,50 @@
+package {{ java_package }}.todo.domain;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import org.junit.jupiter.api.Test;
+
+class TodoTest {
+
+  private static final TodoId ID = new TodoId(1);
+
+  @Test
+  void open_isNotDone() {
+    Todo todo = Todo.open(ID, "牛乳を買う");
+    assertEquals("牛乳を買う", todo.title());
+    assertFalse(todo.isDone());
+  }
+
+  @Test
+  void complete_isDoneAndKeepsTitle() {
+    Todo done = Todo.open(ID, "牛乳を買う").complete();
+    assertTrue(done.isDone());
+    assertEquals("牛乳を買う", done.title());
+  }
+
+  @Test
+  void blankTitle_isRejected() {
+    assertThrows(IllegalArgumentException.class, () -> Todo.open(ID, " "));
+  }
+
+  @Test
+  void titleAtMaxLength_isAccepted() {
+    String title = "あ".repeat(Todo.MAX_TITLE_LENGTH);
+    assertEquals(title, Todo.open(ID, title).title());
+  }
+
+  @Test
+  void titleOverMaxLength_isRejected() {
+    String title = "あ".repeat(Todo.MAX_TITLE_LENGTH + 1);
+    assertThrows(IllegalArgumentException.class, () -> Todo.open(ID, title));
+  }
+
+  @Test
+  void id_mustBePositive() {
+    assertEquals(1, new TodoId(1).value());
+    assertThrows(IllegalArgumentException.class, () -> new TodoId(0));
+  }
+}

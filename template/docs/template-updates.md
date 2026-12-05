@@ -3,6 +3,21 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.5.0
+
+- 変わったこと: Java のとき、構成を聞く質問 `architecture`（`standard` / `clean`）を足した。既定は `standard` で、選ばなければ今までと同じものが入る。
+  - `clean` を選ぶと、次のものが入る。
+    - 機能の中を `domain`・`usecase`・`adapters` に分ける構成
+    - お手本の機能 `todo`（ユースケース 2 つ、ポート、メモリ上の実装と、そのテスト）
+    - 層の向きの検査（`ArchitectureTest` の `LAYERS_DEPEND_INWARD`・`USECASE_DOES_NOT_DEPEND_ON_IO`）
+    - ユースケースの雛形を作るスクリプト（`tools/clean/new_usecase.py`）
+    - AGENTS.md の「クリーンアーキテクチャ」の節
+  - `ArchitectureTest.java` は、IO・フレームワークのパッケージの一覧を定数（`OUTSIDE_PACKAGES`）にまとめた。規則は変わらない。
+  - 重複の検出（`.jscpd.json`）で、Java の import の行を数えないようにした（`ignorePattern`）。テストのクラスどうしで import の並びが同じになるだけで、重複として止まっていたため。import 以外の重複は、今までどおり見つける。
+- プロジェクト側ですること:
+  - `standard` のまま: `ArchitectureTest.java` が更新される。規則を足していたら、衝突を直す。
+  - `clean` に切り替える（`uvx copier@9.19.1 update` で答えを変える）: お手本の `todo` が入る。今ある機能を、お手本と同じ層に分け直す。分け直すまでは、`ArchitectureTest` が違反を出す。`todo` は、プロジェクトの機能ができたら消してよい（モジュールの地図の行も消す）。
+
 ## v0.4.0
 
 - 変わったこと: 変更した行のミューテーションテストを足した（`tools/quality/mutation.py`、check.py の deep の段。手で回す）。比べる branch から変えた行の変異のうち、テストが見つけた割合が `tools/quality/config.toml` の `mutation_score_fail_under`（既定 80%）を下回ると失敗する。

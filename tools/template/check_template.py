@@ -27,7 +27,8 @@ from pathlib import Path
 import copier
 
 ROOT = Path(__file__).resolve().parents[2]
-LANGUAGES = ("none", "python", "java")
+# java-clean は、Java でクリーンアーキテクチャを選んだもの
+LANGUAGES = ("none", "python", "java", "java-clean")
 CHECK = ["uv", "run", "--no-project", "python", "tools/quality/check.py"]
 TOOL_TESTS = [
     *("uv", "run", "--no-project", "--with", "pytest", "--with", "pyyaml"),
@@ -37,11 +38,13 @@ TOOL_TESTS = [
 
 def answers(language: str) -> dict[str, str]:
     """組み合わせごとの答え。名前は、テンプレートの既定の名前と違うものにする。"""
+    language, _, architecture = language.partition("-")
     data = {"project_name": "sample-app", "language": language, "ci": "github"}
     if language == "python":
         data["package_name"] = "sample_app"
     if language == "java":
         data["java_package"] = "org.sample.app"
+        data["architecture"] = architecture or "standard"
     return data
 
 
@@ -82,9 +85,12 @@ def check_project(project: Path, *, quick: bool) -> bool:
     return run(CHECK, project) and run(TOOL_TESTS, project)
 
 
-def update_project(project: Path) -> bool:
-    """前の版から作ったプロジェクトを、今の版 (作業中の変更を含む) に更新する。"""
-    copier.run_update(project, vcs_ref="HEAD", defaults=True, overwrite=True, quiet=True)
+def update_project(project: Path, data: dict[str, str]) -> bool:
+    """前の版から作ったプロジェクトを、今の版 (作業中の変更を含む) に更新する。
+
+    新しい版で足した質問にも、同じ答え (data) を渡す。
+    """
+    copier.run_update(project, data=data, vcs_ref="HEAD", defaults=True, overwrite=True, quiet=True)
     leftovers = [
         path.relative_to(project).as_posix()
         for path in project.rglob("*")
@@ -132,7 +138,7 @@ def check_language(base: Path, language: str, args: argparse.Namespace) -> bool:
         shutil.rmtree(project)
     render(project, answers(language), vcs_ref=args.update_from or "HEAD")
     git_init(project)
-    if args.update_from and not update_project(project):
+    if args.update_from and not update_project(project, answers(language)):
         return False
     return check_project(project, quick=args.quick)
 

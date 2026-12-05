@@ -63,6 +63,14 @@ COMMON_FILES = [
 LEFTOVERS = ("project-name", "project_name", "com.example.projectname", "{{", "{%")
 
 
+CLEAN_FILES = [
+    "src/main/java/org/sample/app/todo/usecase/AddTodo.java",
+    "src/main/java/org/sample/app/todo/domain/package-info.java",
+    "src/test/java/org/sample/app/todo/usecase/AddTodoTest.java",
+    "tools/clean/new_usecase.py",
+]
+
+
 def answers(language: str, ci: str) -> dict[str, str]:
     data = {"project_name": "sample-app", "language": language, "ci": ci}
     if language == "python":
@@ -122,6 +130,21 @@ def test_names_are_filled_in(tmp_path: Path, language: str) -> None:
             assert leftover not in text, (name, leftover)
     answers_file = (project / ".copier-answers.yml").read_text(encoding="utf-8")
     assert f"language: {language}" in answers_file
+
+
+@pytest.mark.parametrize("architecture", ["standard", "clean"])
+def test_clean_architecture_files_only_when_chosen(tmp_path: Path, architecture: str) -> None:
+    data = answers("java", "none") | {"architecture": architecture}
+    project = render(tmp_path / "project", data)
+    rendered = files(project)
+    for name in CLEAN_FILES:
+        assert (name in rendered) == (architecture == "clean"), name
+    arch_test = project / "src/test/java/org/sample/app/ArchitectureTest.java"
+    assert ("LAYERS_DEPEND_INWARD" in arch_test.read_text(encoding="utf-8")) == (
+        architecture == "clean"
+    )
+    module_map = (project / ".okf/architecture/module-map.md").read_text(encoding="utf-8")
+    assert ("/todo/" in module_map) == (architecture == "clean")
 
 
 def test_java_package_sets_group_and_main_class(tmp_path: Path) -> None:

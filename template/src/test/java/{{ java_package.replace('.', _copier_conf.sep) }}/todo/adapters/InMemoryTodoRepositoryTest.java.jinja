@@ -1,0 +1,31 @@
+package {{ java_package }}.todo.adapters;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+{% for name in [java_package ~ '.todo.domain.Todo', java_package ~ '.todo.domain.TodoId', 'org.junit.jupiter.api.Test'] | sort(case_sensitive=true) %}
+import {{ name }};
+{%- endfor %}
+
+class InMemoryTodoRepositoryTest {
+
+  private final InMemoryTodoRepository repository = new InMemoryTodoRepository();
+
+  @Test
+  void nextId_isDifferentEachTime() {
+    assertNotEquals(repository.nextId(), repository.nextId());
+  }
+
+  @Test
+  void save_replacesTodoWithSameId() {
+    TodoId id = repository.nextId();
+    repository.save(Todo.open(id, "牛乳を買う"));
+    repository.save(Todo.open(id, "パンを買う"));
+    assertEquals("パンを買う", repository.findById(id).orElseThrow().title());
+  }
+
+  @Test
+  void findById_isEmptyWhenMissing() {
+    assertTrue(repository.findById(new TodoId(1)).isEmpty());
+  }
+}

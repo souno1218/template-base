@@ -47,6 +47,21 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 {%- elif language == 'java' %} `ArchitectureTest.java`（ArchUnit）で検査する。
 {%- else %} 言語を決めたら、検査の設定を足す。
 {%- endif %} 構成を変えるときは、宣言・検査の設定・Decision を一緒に直す。
+{%- if architecture == 'clean' %}
+
+## クリーンアーキテクチャ
+
+このプロジェクトは、機能の中を `domain`・`usecase`・`adapters` の層に分ける。依存は内側（adapters → usecase → domain）にだけ向ける。層と理由は `.okf/architecture/dependencies.md` にある。
+
+- **お手本と同じ形で書く。** 完成したお手本は `todo` の機能（`AddTodo`・`CompleteTodo`・`TodoRepository`・`InMemoryTodoRepository` と、そのテスト）。ユースケースは、入力 `Command`・出力 `Result` の record と `execute` で書き、domain の型を外に出さない。
+- **雛形はスクリプトで作り、中身だけを書く。** テストの雛形はわざと失敗するので、中身を書くまで push できない。
+  ```bash
+  uv run --no-project python tools/clean/new_usecase.py <機能> <ユースケース> [--port <ポート>]
+  # 例: uv run --no-project python tools/clean/new_usecase.py order PlaceOrder --port OrderRepository
+  ```
+- **インターフェース**: 層の境界をまたぐもの（ポート。usecase に置き、adapters で実装する）は、実装が 1 つでも作る。層の内側の、境界と関係のないインターフェースは作らない（共通のレビュー観点の「実装が 2 つ目になってから」は、ポートには当てはめない）。
+- **Presenter と mapper** は、既定では作らない。足すときは理由を Decision に書く。
+{%- endif %}
 
 ## 検査を弱めない
 

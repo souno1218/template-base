@@ -1,0 +1,35 @@
+package {{ java_package }}.todo.usecase;
+
+import {{ java_package }}.todo.domain.Todo;
+
+/**
+ * やることを足すユースケース。新しいユースケースは、この形で書く (お手本)。
+ *
+ * <ul>
+ *   <li>入力は Command、出力は Result の record にする。domain の型を外に出さない。
+ *   <li>依存 (ポート) はコンストラクタで受け取る。組み立ては外側 (App など) でする。
+ *   <li>業務の決まりは domain に書き、ここでは手順だけを書く。
+ * </ul>
+ */
+public final class AddTodo {
+
+  /** 入力。 */
+  public record Command(String title) {}
+
+  /** 出力。足したやることの識別子。 */
+  public record Result(long id) {}
+
+  private final TodoRepository repository;
+
+  /** 保存先を受け取る。 */
+  public AddTodo(TodoRepository repository) {
+    this.repository = repository;
+  }
+
+  /** 新しいやることを作って保存し、識別子を返す。題が決まりに合わなければ例外を投げる。 */
+  public Result execute(Command command) {
+    Todo todo = Todo.open(repository.nextId(), command.title());
+    repository.save(todo);
+    return new Result(todo.id().value());
+  }
+}

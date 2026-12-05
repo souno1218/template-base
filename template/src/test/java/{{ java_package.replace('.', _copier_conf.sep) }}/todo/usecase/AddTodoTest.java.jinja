@@ -1,0 +1,35 @@
+package {{ java_package }}.todo.usecase;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+{% for name in [java_package ~ '.todo.adapters.InMemoryTodoRepository', java_package ~ '.todo.domain.Todo', java_package ~ '.todo.domain.TodoId', 'org.junit.jupiter.api.Test'] | sort(case_sensitive=true) %}
+import {{ name }};
+{%- endfor %}
+
+class AddTodoTest {
+
+  private final InMemoryTodoRepository repository = new InMemoryTodoRepository();
+  private final AddTodo addTodo = new AddTodo(repository);
+
+  @Test
+  void execute_savesOpenTodo() {
+    AddTodo.Result result = addTodo.execute(new AddTodo.Command("牛乳を買う"));
+
+    TodoId id = new TodoId(result.id());
+    assertEquals(Todo.open(id, "牛乳を買う"), repository.findById(id).orElseThrow());
+  }
+
+  @Test
+  void execute_givesNewIdEachTime() {
+    long first = addTodo.execute(new AddTodo.Command("1 つ目")).id();
+    long second = addTodo.execute(new AddTodo.Command("2 つ目")).id();
+    assertTrue(second > first);
+  }
+
+  @Test
+  void execute_rejectsBlankTitleWithoutSaving() {
+    assertThrows(IllegalArgumentException.class, () -> addTodo.execute(new AddTodo.Command("")));
+    assertTrue(repository.findById(new TodoId(1)).isEmpty());
+  }
+}

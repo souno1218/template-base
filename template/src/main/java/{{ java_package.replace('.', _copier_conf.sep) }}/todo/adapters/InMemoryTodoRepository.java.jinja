@@ -1,0 +1,27 @@
+package {{ java_package }}.todo.adapters;
+{% for name in [java_package ~ '.todo.domain.Todo', java_package ~ '.todo.domain.TodoId', java_package ~ '.todo.usecase.TodoRepository', 'java.util.HashMap', 'java.util.Map', 'java.util.Optional'] | sort(case_sensitive=true) %}
+import {{ name }};
+{%- endfor %}
+
+/** メモリに置く保存先。DB に替えるときは、TodoRepository の別の実装を足す。 */
+public final class InMemoryTodoRepository implements TodoRepository {
+
+  private final Map<TodoId, Todo> todoById = new HashMap<>();
+  private long lastId;
+
+  @Override
+  public TodoId nextId() {
+    lastId++;
+    return new TodoId(lastId);
+  }
+
+  @Override
+  public void save(Todo todo) {
+    todoById.put(todo.id(), todo);
+  }
+
+  @Override
+  public Optional<Todo> findById(TodoId id) {
+    return Optional.ofNullable(todoById.get(id));
+  }
+}

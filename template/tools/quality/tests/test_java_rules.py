@@ -24,6 +24,8 @@ PACKAGE_INFO = (
     "@NullMarked\npackage qualitysamples;\n\nimport org.jspecify.annotations.NullMarked;\n"
 )
 GRADLEW = "gradlew.bat" if os.name == "nt" else "./gradlew"
+# クリーンアーキテクチャ (copier の architecture: clean) を選んだプロジェクトか
+CLEAN = (ROOT / "tools" / "clean" / "new_usecase.py").exists()
 
 pytestmark = pytest.mark.skipif(
     shutil.which("java") is None, reason="Java が無いと Gradle を回せない"
@@ -165,15 +167,19 @@ def project_package(project: Path) -> str:
 
 
 @pytest.mark.parametrize(
-    ("samples", "rule"),
+    ("samples", "rules"),
     [
-        (CYCLE, "FEATURES_ARE_FREE_OF_CYCLES"),
-        (DOMAIN_USES_IO, "DOMAIN_DOES_NOT_DEPEND_ON_IO"),
-        (DOMAIN_USES_ADAPTERS, "DOMAIN_DOES_NOT_DEPEND_ON_IO"),
+        (CYCLE, {"FEATURES_ARE_FREE_OF_CYCLES"}),
+        (DOMAIN_USES_IO, {"DOMAIN_DOES_NOT_DEPEND_ON_IO"}),
+        # クリーンアーキテクチャでは、層の向き (domain → adapters) の違反でもある
+        (
+            DOMAIN_USES_ADAPTERS,
+            {"DOMAIN_DOES_NOT_DEPEND_ON_IO"} | ({"LAYERS_DEPEND_INWARD"} if CLEAN else set()),
+        ),
     ],
 )
 def test_architecture_test_detects_violation(
-    tmp_path: Path, samples: dict[str, str], rule: str
+    tmp_path: Path, samples: dict[str, str], rules: set[str]
 ) -> None:
     project = copy_project(tmp_path / "project")
     package = project_package(project)
@@ -184,7 +190,7 @@ def test_architecture_test_detects_violation(
         path.write_text(source.format(pkg=package), encoding="utf-8")
     result = gradle(project, "test", "--tests", "*ArchitectureTest")
     assert result.returncode != 0, result.stdout + result.stderr
-    assert failed_tests(project) == {rule}
+    assert failed_tests(project) == rules
 
 
 def failed_tests(project: Path) -> set[str]:
@@ -252,3 +258,70 @@ def test_mutation_reports_survivors_on_changed_lines(tmp_path: Path) -> None:
     pricing = "src/main/java/qualitysamples/Pricing.java"
     assert f"{pricing}:13 生き残った: totalPrice: changed conditional boundary" in result.stdout
     assert f"{pricing}:14 テストが無い" in result.stdout
+
+
+clean_only = pytest.mark.skipif(not CLEAN, reason="architecture: clean のときだけ")
+
+# 層の向きの検査で落ちる例 (値の {pkg} はプロジェクトのパッケージ名)
+DOMAIN_USES_USECASE = {
+    "qualitysample/usecase/Port.java": (
+        "package {pkg}.qualitysample.usecase;\n\n"
+        "/** 例。 */\npublic interface Port {{\n\n  /** 例。 */\n  int read();\n}}\n"
+    ),
+    "qualitysample/domain/UsesPort.java": (
+        "package {pkg}.qualitysample.domain;\n\nimport {pkg}.qualitysample.usecase.Port;\n\n"
+        "public final class UsesPort {{\n\n  private UsesPort() {{}}\n\n"
+        "  public static int load(Port port) {{\n    return port.read();\n  }}\n}}\n"
+    ),
+}
+USECASE_USES_IO = {
+    "qualitysample/usecase/UsesSql.java": (
+        "package {pkg}.qualitysample.usecase;\n\nimport java.sql.Connection;\n"
+        "import java.sql.SQLException;\n\n"
+        "public final class UsesSql {{\n\n  private UsesSql() {{}}\n\n"
+        "  public static boolean isOpen(Connection connection) throws SQLException {{\n"
+        "    return !connection.isClosed();\n  }}\n}}\n"
+    ),
+}
+
+
+@clean_only
+@pytest.mark.parametrize(
+    ("samples", "rules"),
+    [
+        (DOMAIN_USES_USECASE, {"LAYERS_DEPEND_INWARD"}),
+        (USECASE_USES_IO, {"USECASE_DOES_NOT_DEPEND_ON_IO"}),
+    ],
+)
+def test_clean_architecture_test_detects_violation(
+    tmp_path: Path, samples: dict[str, str], rules: set[str]
+) -> None:
+    test_architecture_test_detects_violation(tmp_path, samples, rules)
+
+
+@clean_only
+def test_new_usecase_scaffold_passes_lint(tmp_path: Path) -> None:
+    project = copy_project(tmp_path / "project")
+    script = [sys.executable, "tools/clean/new_usecase.py", "order", "PlaceOrder"]
+    created = subprocess.run(
+        [*script, "--port", "OrderRepository"],
+        cwd=project,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert created.returncode == 0, created.stdout + created.stderr
+
+    base = project / "src" / "main" / "java" / Path(*project_package(project).split("."))
+    for name in ("PlaceOrder.java", "OrderRepository.java", "package-info.java"):
+        assert (base / "order" / "usecase" / name).is_file(), name
+    module_map = (project / ".okf" / "architecture" / "module-map.md").read_text("utf-8")
+    assert "/order/` |" in module_map
+    result = gradle(
+        project, "spotlessCheck", "checkstyleMain", "checkstyleTest", "pmdMain", "pmdTest"
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
+    # 同じものをもう一度は作らない
+    again = subprocess.run(script, cwd=project, capture_output=True, text=True, check=False)
+    assert again.returncode != 0
+    assert "もうある" in again.stderr

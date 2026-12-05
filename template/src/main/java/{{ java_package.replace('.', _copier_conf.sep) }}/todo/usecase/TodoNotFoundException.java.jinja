@@ -1,0 +1,14 @@
+package {{ java_package }}.todo.usecase;
+
+import {{ java_package }}.todo.domain.TodoId;
+
+/** 指定したやることが無い。 */
+public final class TodoNotFoundException extends RuntimeException {
+
+  private static final long serialVersionUID = 1L;
+
+  /** 見つからなかった識別子を、メッセージに入れる。 */
+  public TodoNotFoundException(TodoId id) {
+    super("やることが無い: " + id.value());
+  }
+}

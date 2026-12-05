@@ -1,0 +1,28 @@
+package {{ java_package }}.todo.usecase;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+{% for name in [java_package ~ '.todo.adapters.InMemoryTodoRepository', java_package ~ '.todo.domain.TodoId', 'org.junit.jupiter.api.Test'] | sort(case_sensitive=true) %}
+import {{ name }};
+{%- endfor %}
+
+class CompleteTodoTest {
+
+  private final InMemoryTodoRepository repository = new InMemoryTodoRepository();
+  private final CompleteTodo completeTodo = new CompleteTodo(repository);
+
+  @Test
+  void execute_marksTodoDone() {
+    long id = new AddTodo(repository).execute(new AddTodo.Command("牛乳を買う")).id();
+
+    completeTodo.execute(new CompleteTodo.Command(id));
+
+    assertTrue(repository.findById(new TodoId(id)).orElseThrow().isDone());
+  }
+
+  @Test
+  void execute_throwsWhenTodoIsMissing() {
+    assertThrows(
+        TodoNotFoundException.class, () -> completeTodo.execute(new CompleteTodo.Command(99)));
+  }
+}
