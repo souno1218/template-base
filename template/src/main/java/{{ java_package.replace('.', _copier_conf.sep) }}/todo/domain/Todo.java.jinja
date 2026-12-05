@@ -1,0 +1,28 @@
+package {{ java_package }}.todo.domain;
+
+/** やること。題は空にできず、MAX_TITLE_LENGTH 文字まで。 */
+public record Todo(TodoId id, String title, boolean isDone) {
+
+  /** 題の最大の長さ (文字数)。 */
+  public static final int MAX_TITLE_LENGTH = 100;
+
+  /** 題が決まりに合うかを確かめる。 */
+  public Todo {
+    if (title.isBlank()) {
+      throw new IllegalArgumentException("題が空");
+    }
+    if (title.length() > MAX_TITLE_LENGTH) {
+      throw new IllegalArgumentException("題が " + MAX_TITLE_LENGTH + " 文字を超える");
+    }
+  }
+
+  /** まだ終わっていない、新しいやること。 */
+  public static Todo open(TodoId id, String title) {
+    return new Todo(id, title, false);
+  }
+
+  /** 終わった状態にしたもの。 */
+  public Todo complete() {
+    return new Todo(id, title, true);
+  }
+}

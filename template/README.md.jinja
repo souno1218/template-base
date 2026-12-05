@@ -49,6 +49,9 @@ uv run --no-project python tools/quality/review_prompt.py      # チャット型
 {%- if language == 'java' %}
 ./gradlew spotlessApply                                        # 整形だけ
 {%- endif %}
+{%- if architecture == 'clean' %}
+uv run --no-project python tools/clean/new_usecase.py order PlaceOrder   # ユースケースの雛形 (AGENTS.md の「クリーンアーキテクチャ」)
+{%- endif %}
 ```
 
 フックで動く検査は次のとおり。中身はすべて `tools/quality/` にある。

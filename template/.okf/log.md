@@ -2,6 +2,7 @@
 
 ## 2026-12-04
 
+* **Update**: [依存の向き](architecture/dependencies.md)に、クリーンアーキテクチャの層の節を足した（Java で `architecture: clean` を選んだとき）。
 * **Creation**: [モジュールの地図](architecture/module-map.md)と[用語集](references/glossary.md)の雛形を書いた（テンプレートの既定）。
 * **Creation**: [依存の向き](architecture/dependencies.md)の宣言を書いた（テンプレートの既定）。
 

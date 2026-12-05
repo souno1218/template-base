@@ -24,6 +24,9 @@ generated: { by: "claude/claude-code", at: "2026-12-04T10:00:00Z" }
 {%- elif language == 'java' %}
 | `src/main/java/{{ java_package.replace('.', '/') }}/` | パッケージ。機能はこの直下のパッケージに分ける | なし |
 | `src/test/java/{{ java_package.replace('.', '/') }}/` | テスト。`ArchitectureTest` は依存の向きの検査 | なし |
+{%- if architecture == 'clean' %}
+| `src/main/java/{{ java_package.replace('.', '/') }}/todo/` | お手本の機能（やること）。新しい機能は、この形（domain・usecase・adapters）で作る。プロジェクトの機能ができたら消してよい | なし |
+{%- endif %}
 {%- else %}
 | <場所> | <役割> | <ほかの機能からも使ってよい関数やクラス> |
 {%- endif %}

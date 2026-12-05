@@ -18,6 +18,7 @@ uvx copier@9.19.1 copy gh:souno1218/template-base my-project
 | `language` | `python` / `java` / `none` | 言語の検査の道具（ruff・ty・pytest、または Gradle の Spotless・Checkstyle・PMD・Error Prone・NullAway・JUnit・JaCoCo） |
 | `package_name` | Python のとき | `src/<package_name>/` |
 | `java_package` | Java のとき | `src/main/java/<パッケージ>/`、`build.gradle.kts` の `group` と `mainClass` |
+| `architecture` | Java のとき。`standard` / `clean` | `clean` なら、機能の中を `domain`・`usecase`・`adapters` に分ける構成、お手本の機能 `todo`、層の向きの検査、ユースケースの雛形を作る `tools/clean/new_usecase.py` |
 | `ci` | `github` / `gitlab` / `none` | CI の設定。会社の GitLab で Runner が使えないあいだは `none` |
 
 どの選択肢でも入るもの: 検査をまとめて回す `tools/quality/check.py`、検査を弱める変更を止める `guard.py`、git のフックの設定、共通のレビュー観点、チャット型の AI に渡すレビュー依頼文を作る `review_prompt.py`、OKF のバンドル。

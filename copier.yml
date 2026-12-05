@@ -42,6 +42,15 @@ java_package:
     英小文字の名前を . でつなぐ（2 つ以上。例 com.example.order）
     {% endif %}
 
+architecture:
+  type: str
+  help: 構成（クリーンアーキテクチャなら、機能の中を domain・usecase・adapters の層に分け、お手本の機能 todo が入る）
+  choices:
+    標準（機能ごとのパッケージ。層は決めない）: standard
+    クリーンアーキテクチャ: clean
+  default: standard
+  when: "{{ language == 'java' }}"
+
 ci:
   type: str
   help: CI（会社の GitLab で Runner が使えないあいだは「なし」）
@@ -80,6 +89,12 @@ _exclude:
     /src/test
     /tools/quality/tests/test_java_rules.py
     /.github/instructions/java.instructions.md
+    {% endif %}
+  - |
+    {% if language != 'java' or architecture != 'clean' %}
+    /src/main/java/**/todo
+    /src/test/java/**/todo
+    /tools/clean
     {% endif %}
   - |
     {% if language == 'none' %}

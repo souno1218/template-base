@@ -1,0 +1,21 @@
+package {{ java_package }}.todo.usecase;
+{% for name in [java_package ~ '.todo.domain.Todo', java_package ~ '.todo.domain.TodoId', 'java.util.Optional'] | sort(case_sensitive=true) %}
+import {{ name }};
+{%- endfor %}
+
+/**
+ * やることの保存先 (ポート)。実装は adapters に置く。
+ *
+ * <p>層の境界をまたぐので、実装が 1 つでもインターフェースにする。
+ */
+public interface TodoRepository {
+
+  /** まだ使っていない識別子。 */
+  TodoId nextId();
+
+  /** 保存する。同じ識別子があれば置き換える。 */
+  void save(Todo todo);
+
+  /** 識別子で探す。無ければ空。 */
+  Optional<Todo> findById(TodoId id);
+}

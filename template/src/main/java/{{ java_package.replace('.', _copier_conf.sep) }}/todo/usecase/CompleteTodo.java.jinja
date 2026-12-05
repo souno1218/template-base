@@ -1,0 +1,25 @@
+package {{ java_package }}.todo.usecase;
+
+import {{ java_package }}.todo.domain.Todo;
+import {{ java_package }}.todo.domain.TodoId;
+
+/** やることを終わった状態にするユースケース。 */
+public final class CompleteTodo {
+
+  /** 入力。 */
+  public record Command(long id) {}
+
+  private final TodoRepository repository;
+
+  /** 保存先を受け取る。 */
+  public CompleteTodo(TodoRepository repository) {
+    this.repository = repository;
+  }
+
+  /** 終わった状態にして保存する。やることが無ければ TodoNotFoundException を投げる。 */
+  public void execute(Command command) {
+    TodoId id = new TodoId(command.id());
+    Todo todo = repository.findById(id).orElseThrow(() -> new TodoNotFoundException(id));
+    repository.save(todo.complete());
+  }
+}
