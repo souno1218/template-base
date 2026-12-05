@@ -221,6 +221,61 @@ def test_root_option_ignores_paths_outside_root(repo: Path) -> None:
     assert check_staged_in(repo, "template").returncode == 0
 
 
+# テンプレートの中のファイル。答えで書き換わるものは、名前が .jinja で終わる
+JAVA_TEST_DIR = "template/src/test/java/{{ java_package.replace('.', _copier_conf.sep) }}"
+
+
+def commit_template_file(repo: Path, name: str, text: str) -> None:
+    (repo / name).parent.mkdir(parents=True, exist_ok=True)
+    write(repo, name, text)
+    commit(repo, "template")
+
+
+def test_template_architecture_test_needs_ack(repo: Path) -> None:
+    path = f"{JAVA_TEST_DIR}/ArchitectureTest.java.jinja"
+    commit_template_file(repo, path, "package {{ java_package }};\n// 規則\n")
+    write(repo, path, "package {{ java_package }};\n// 規則を弱める\n")
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "ArchitectureTest.java.jinja: 検査の設定やツールを変えている" in result.stderr
+
+
+def test_template_pyproject_weakening_needs_ack(repo: Path) -> None:
+    path = "template/pyproject.toml.jinja"
+    commit_template_file(repo, path, 'name = "{{ project_name }}"\n' + PYPROJECT)
+    write(repo, path, 'name = "{{ project_name }}"\n' + PYPROJECT.replace("90", "50"))
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "tool.coverage.report.fail_under を変えている" in result.stderr
+
+
+def test_unreadable_pyproject_needs_ack(repo: Path) -> None:
+    path = "template/pyproject.toml.jinja"
+    commit_template_file(repo, path, PYPROJECT)
+    write(repo, path, "{%- if language == 'python' %}\n" + PYPROJECT + "{%- endif %}\n")
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "TOML として読めない" in result.stderr
+
+
+def test_template_java_suppression_without_reason_is_blocked(repo: Path) -> None:
+    path = f"{JAVA_TEST_DIR}/AppTest.java.jinja"
+    commit_template_file(repo, path, "class AppTest {}\n")
+    write(repo, path, '@SuppressWarnings("all")\nclass AppTest {}\n')
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "理由のない抑制" in result.stderr
+
+
+def test_template_removing_test_needs_ack(repo: Path) -> None:
+    path = f"{JAVA_TEST_DIR}/AppTest.java.jinja"
+    commit_template_file(repo, path, "class AppTest {\n  @Test\n  void a() {}\n}\n")
+    write(repo, path, "class AppTest {\n}\n")
+    result = check_staged_in(repo, "template")
+    assert result.returncode == 1
+    assert "テストを 1 個減らしている" in result.stderr
+
+
 IMPORTLINTER = """
 [tool.importlinter]
 root_package = "pkg"

@@ -14,6 +14,9 @@
 
 2 と 3 は、人間が確認したうえで commit message に `Quality-Ack: <理由>` の行を書けば通る。
 
+テンプレートの中 (--root template) では、答えで書き換わるファイルの名前が `.jinja` で終わる
+(例 `pyproject.toml.jinja`)。どれも、`.jinja` を外した、できるプロジェクトでの名前で判定する。
+
 使い方:
     python tools/quality/guard.py --commit-msg .git/COMMIT_EDITMSG  # commit-msg フック
     python tools/quality/guard.py --range origin/main..HEAD          # CI。commit ごとに見る
@@ -115,6 +118,8 @@ VENDORED_PATHS = ("tools/okf/*",)
 # 抑制の行に理由が無いとき、続く何行までを見るか (複数行に分けた呼び出しのため)
 REASON_LOOKAHEAD = 3
 CONFIG = Path(__file__).resolve().parent / "config.toml"
+# テンプレートの中で、答えで書き換わるファイルの名前の終わり
+TEMPLATE_SUFFIX = ".jinja"
 
 
 @dataclass
@@ -175,8 +180,14 @@ def show(ref: str | None, path: str, *, index: bool = False) -> str | None:
     return result.stdout if result.returncode == 0 else None
 
 
+def project_path(path: str) -> str:
+    """できるプロジェクトでの名前。テンプレートの中のファイルは `.jinja` を外す。"""
+    return path.removesuffix(TEMPLATE_SUFFIX)
+
+
 def matches(path: str, patterns: tuple[str, ...]) -> bool:
-    return any(fnmatch.fnmatch(path, p) for p in patterns)
+    name = project_path(path)
+    return any(fnmatch.fnmatch(name, p) for p in patterns)
 
 
 def changed_files(rev: Revision) -> list[tuple[str, str]]:
@@ -196,10 +207,11 @@ def patch_lines(rev: Revision) -> dict[str, tuple[list[str], list[str]]]:
     current: tuple[list[str], list[str]] = ([], [])
     old_path = ""
     for line in out.splitlines():
+        # 空白を含むパス (テンプレートの `{{ java_package... }}` など) には、git がタブを付ける
         if line.startswith("--- "):
-            old_path = line.removeprefix("--- a/")
+            old_path = line.removeprefix("--- a/").rstrip("\t")
         elif line.startswith("+++ "):
-            new_path = line.removeprefix("+++ b/")
+            new_path = line.removeprefix("+++ b/").rstrip("\t")
             current = result.setdefault(old_path if new_path == "/dev/null" else new_path, ([], []))
         elif line.startswith("+"):
             current[0].append(line[1:])
@@ -217,8 +229,8 @@ def has_reason(added: list[str], index: int, start: int) -> bool:
 
 
 def check_suppressions(path: str, added: list[str], findings: Findings) -> None:
-    patterns = SUPPRESSIONS.get(Path(path).suffix, [])
-    if path == SELF_PATH or matches(path, VENDORED_PATHS) or not patterns:
+    patterns = SUPPRESSIONS.get(Path(project_path(path)).suffix, [])
+    if project_path(path) == SELF_PATH or matches(path, VENDORED_PATHS) or not patterns:
         return
     for index, line in enumerate(added):
         for pattern in patterns:
@@ -232,13 +244,13 @@ def check_suppressions(path: str, added: list[str], findings: Findings) -> None:
 
 
 def check_protected_lines(path: str, removed: list[str], findings: Findings) -> None:
-    marker = PROTECTED_LINES.get(path)
+    marker = PROTECTED_LINES.get(project_path(path))
     if marker and any(marker in line for line in removed):
         findings.needs_ack.append(f"{path}: 検査の設定 ({marker}) を外している")
 
 
 def check_tests(path: str, lines: tuple[list[str], list[str]], findings: Findings) -> None:
-    pattern = TEST_DEFS.get(Path(path).suffix)
+    pattern = TEST_DEFS.get(Path(project_path(path)).suffix)
     if pattern is None:
         return
     added = sum(1 for line in lines[0] if pattern.search(line))
@@ -283,7 +295,13 @@ def is_stricter(key: str, old: object, new: object) -> bool:
 
 
 def check_pyproject(old_text: str | None, new_text: str | None, findings: Findings) -> None:
-    old, new = protected_settings(old_text), protected_settings(new_text)
+    try:
+        old, new = protected_settings(old_text), protected_settings(new_text)
+    except tomllib.TOMLDecodeError as error:
+        findings.needs_ack.append(
+            f"pyproject.toml: TOML として読めないので、検査の設定の変更を確かめられない ({error})"
+        )
+        return
     for key in sorted(old.keys() | new.keys()):
         if key not in new:
             findings.needs_ack.append(f"pyproject.toml: {key} を消している")
@@ -307,7 +325,7 @@ def inspect(rev: Revision) -> Findings:
             findings.needs_ack.append(f"{path}: テストのファイルを消している")
         if status in "MD" and matches(path, PROTECTED_PATHS):
             findings.needs_ack.append(f"{path}: 検査の設定やツールを変えている")
-        if path == "pyproject.toml" and rev.old is not None:
+        if project_path(path) == "pyproject.toml" and rev.old is not None:
             new_text = show(None, path, index=True) if rev.new is None else show(rev.new, path)
             check_pyproject(show(rev.old, path), new_text, findings)
     return findings
