@@ -41,6 +41,8 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     // 依存の向きの検査 (src/test/java/.../ArchitectureTest.java)
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
+    // property-based テスト (@Property・@ForAll)。JUnit と同じく、./gradlew test で回る
+    testImplementation("net.jqwik:jqwik:1.10.2")
 }
 
 tasks.withType<JavaCompile>().configureEach {

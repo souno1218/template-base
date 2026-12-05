@@ -260,6 +260,57 @@ def test_mutation_reports_survivors_on_changed_lines(tmp_path: Path) -> None:
     assert f"{pricing}:14 テストが無い" in result.stdout
 
 
+# property-based テスト (jqwik) が、具体的な値の例では見落とす誤りを見つける例。
+# 割り切れないときに、合計が total にならない (端数を捨てている)
+PROPERTY_CODE = (
+    "package qualitysamples;\n\n"
+    "import java.util.Arrays;\n\n"
+    "/** 分け方。 */\n"
+    "public final class Split {\n\n"
+    "  private Split() {}\n\n"
+    "  /** total を count 個に、なるべく均等に分ける。 */\n"
+    "  public static int[] splitEvenly(int total, int count) {\n"
+    "    int[] parts = new int[count];\n"
+    "    Arrays.fill(parts, total / count);\n"
+    "    return parts;\n"
+    "  }\n}\n"
+)
+PROPERTY_TEST = (
+    "package qualitysamples;\n\n"
+    "import static org.junit.jupiter.api.Assertions.assertArrayEquals;\n"
+    "import static org.junit.jupiter.api.Assertions.assertEquals;\n\n"
+    "import java.util.stream.IntStream;\n"
+    "import net.jqwik.api.ForAll;\n"
+    "import net.jqwik.api.Property;\n"
+    "import net.jqwik.api.constraints.IntRange;\n"
+    "import org.junit.jupiter.api.Test;\n\n"
+    "class SplitTest {\n\n"
+    "  @Test\n"
+    "  void splitEvenly() {\n"
+    "    assertArrayEquals(new int[] {3, 3, 3}, Split.splitEvenly(9, 3));\n"
+    "  }\n\n"
+    "  @Property\n"
+    "  void keepsTotal(\n"
+    "      @ForAll @IntRange(max = 10_000) int total,\n"
+    "      @ForAll @IntRange(min = 1, max = 100) int count) {\n"
+    "    assertEquals(total, IntStream.of(Split.splitEvenly(total, count)).sum());\n"
+    "  }\n}\n"
+)
+
+
+def test_property_test_finds_counterexample(tmp_path: Path) -> None:
+    project = copy_project(tmp_path / "project")
+    add_samples(project, {"Split.java": PROPERTY_CODE})
+    test_dir = project / "src" / "test" / "java" / "qualitysamples"
+    test_dir.mkdir(parents=True)
+    (test_dir / "SplitTest.java").write_text(PROPERTY_TEST, encoding="utf-8")
+
+    result = gradle(project, "test")
+    assert result.returncode != 0, result.stdout + result.stderr
+    # 例のテストは通り、性質のテストだけが反例を見つけて落ちる
+    assert failed_tests(project) == {"keepsTotal"}
+
+
 clean_only = pytest.mark.skipif(not CLEAN, reason="architecture: clean のときだけ")
 
 # 層の向きの検査で落ちる例 (値の {pkg} はプロジェクトのパッケージ名)
