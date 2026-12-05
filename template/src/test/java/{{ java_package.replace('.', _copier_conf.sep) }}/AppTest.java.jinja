@@ -5,6 +5,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import java.io.ByteArrayOutputStream;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
 import org.junit.jupiter.api.Test;
 
 class AppTest {
@@ -17,6 +19,12 @@ class AppTest {
   @Test
   void add_handlesNegative() {
     assertEquals(-1, App.add(1, -2));
+  }
+
+  /** property-based テストの例 (jqwik)。どんな 2 つの整数でも、足す順で結果が変わらない。 */
+  @Property
+  void add_isCommutative(@ForAll int left, @ForAll int right) {
+    assertEquals(App.add(left, right), App.add(right, left));
   }
 
   @Test

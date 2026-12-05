@@ -5,6 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import net.jqwik.api.ForAll;
+import net.jqwik.api.Property;
+import net.jqwik.api.constraints.NotBlank;
+import net.jqwik.api.constraints.StringLength;
 import org.junit.jupiter.api.Test;
 
 class TodoTest {
@@ -18,11 +22,13 @@ class TodoTest {
     assertFalse(todo.isDone());
   }
 
-  @Test
-  void complete_isDoneAndKeepsTitle() {
-    Todo done = Todo.open(ID, "牛乳を買う").complete();
+  /** 決まりに合うどんな題でも、終わった状態にしたときに題が変わらない (jqwik の property-based テスト)。 */
+  @Property
+  void complete_isDoneAndKeepsTitle(
+      @ForAll @NotBlank @StringLength(max = Todo.MAX_TITLE_LENGTH) String title) {
+    Todo done = Todo.open(ID, title).complete();
     assertTrue(done.isDone());
-    assertEquals("牛乳を買う", done.title());
+    assertEquals(title, done.title());
   }
 
   @Test

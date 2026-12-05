@@ -26,6 +26,8 @@ htmlcov/
 .import_linter_cache/
 # mutmut (tools/quality/mutation.py)
 mutants/
+# Hypothesis (property-based テスト) が、見つけた反例を覚えておく場所
+.hypothesis/
 {%- endif %}
 {%- if language == 'java' %}
 # Gradle
@@ -36,4 +38,6 @@ buildSrc/build/
 !gradle/wrapper/gradle-wrapper.jar
 *.iml
 out/
+# jqwik (property-based テスト) が、見つけた反例を覚えておく場所
+.jqwik-database
 {%- endif %}

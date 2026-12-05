@@ -3,6 +3,17 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.6.0
+
+- 変わったこと: property-based テスト（どんな入力でも成り立つ性質を、生成した多数の入力で確かめるテスト）の道具を足した。
+  - Python: Hypothesis を開発用の依存に足した。見つけた反例を覚えておく `.hypothesis/` は `.gitignore` に入れた。
+  - Java: jqwik を `buildSrc` のテスト用の依存に足した。`./gradlew test` で、JUnit のテストと一緒に回る。`.jqwik-database` は `.gitignore` に入れた。お手本として、`AppTest` に `@Property` のテストを 1 つ足した（クリーンアーキテクチャ版では、`TodoTest` の 1 つを `@Property` に書き換えた）。
+  - レビュー観点（`docs/rules/review/`）に、入力の範囲が広い処理には property-based テストを書くこと、その書き方を足した。GitHub Copilot の指示ファイルも生成し直した。
+- プロジェクト側ですること:
+  - Python: `uv sync` で Hypothesis を入れる。`pyproject.toml` と `.gitignore` は衝突しやすいので、`hypothesis` と `.hypothesis/` が入ったかを確かめる。
+  - Java: `AppTest`・`TodoTest` を直していたら、衝突を直す。
+  - 計算・変換・解析をする既存のコードから、性質のテストを足していく。
+
 ## v0.5.1
 
 - 変わったこと: guard（`tools/quality/guard.py`）の見落としを直した。
