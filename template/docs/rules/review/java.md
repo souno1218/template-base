@@ -10,4 +10,5 @@
 - `catch (Exception e)` で例外をまとめて捕まえていないか。checked 例外を `RuntimeException` で包むときは、理由が分かるか。
 - コレクションを返すとき、内部のリストをそのまま外に出していないか (`List.copyOf` などで守っているか)。
 - static な可変の状態を持っていないか。
-- テストは JUnit 5 の書き方 (`@ParameterizedTest` など) を使い、同じ形のテストをコピーで増やしていないか。
+- テストは JUnit の書き方 (`@ParameterizedTest` など) を使い、同じ形のテストをコピーで増やしていないか。
+- property-based テストは jqwik (`@Property`・`@ForAll`) で書いているか。入力の範囲は、メソッドが受け付ける範囲に制約の注釈 (`@IntRange`・`@StringLength` など) で絞り、`Assume` で大半を捨てていないか。

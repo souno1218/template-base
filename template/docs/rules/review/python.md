@@ -9,3 +9,4 @@
 - パスは `pathlib.Path` で扱い、文字列の連結で作っていないか。
 - 標準ライブラリや既存の依存で書けるものに、新しい依存を足していないか。
 - テストは `pytest` の書き方 (fixture・parametrize) を使い、同じ形のテストをコピーで増やしていないか。
+- property-based テストは Hypothesis (`@given` と `hypothesis.strategies`) で書いているか。入力の範囲は、関数が受け付ける範囲に strategy で絞り、`assume` で大半を捨てていないか。
