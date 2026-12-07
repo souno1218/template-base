@@ -28,6 +28,5 @@ check:
 {%- endif %}
     - git fetch origin main
   script:
-    # 重複の検出 (jscpd) は Node が要る。このイメージには無いので、check.py は飛ばして警告する
     - uv run --no-project python tools/quality/check.py
     - uv run --no-project --with pytest --with pyyaml pytest -q -o addopts="" tools/quality/tests

@@ -27,8 +27,6 @@ uvx pre-commit install
 ```
 {%- endif %}
 
-重複の検出（jscpd）は Node で動く。Node が無いときは、検査を飛ばして警告する。
-
 ## 使い方
 
 {% if language == 'java' -%}
@@ -62,11 +60,11 @@ uv run --no-project python tools/clean/new_usecase.py order PlaceOrder   # ユ�
 | いつ | 検査 |
 |---|---|
 {%- if language == 'python' %}
-| commit | `check.py --stage commit`（ruff・ty、重複、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
+| commit | `check.py --stage commit`（ruff・ty、重複（pylint）、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- elif language == 'java' %}
-| commit | `check.py --stage commit`（Spotless・Checkstyle・PMD・Error Prone・NullAway、重複、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
+| commit | `check.py --stage commit`（Spotless・Checkstyle・PMD・Error Prone・NullAway、重複（PMD の CPD）、モジュールの地図、AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- else %}
-| commit | `check.py --stage commit`（重複、AI 向け指示ファイルの食い違い、OKF の検証） |
+| commit | `check.py --stage commit`（AI 向け指示ファイルの食い違い、OKF の検証） |
 {%- endif %}
 | commit message を書いたあと | `guard.py`（理由のない抑制コメント、検査の設定を弱める変更、テストの削除） |
 {%- if language == 'python' %}

@@ -311,6 +311,51 @@ def test_property_test_finds_counterexample(tmp_path: Path) -> None:
     assert failed_tests(project) == {"keepsTotal"}
 
 
+# 重複の検出 (CPD) の例。テストのクラスでよく並ぶ import は、それだけで 50 トークンを超える
+DUPLICATE_IMPORTS = "".join(
+    f"import java.util.{name};\n"
+    for name in ("List", "Map", "Set", "Optional", "HashMap", "ArrayList", "Objects", "Collections")
+)
+DUPLICATE_METHOD = """
+  static int total(List<Integer> values, Map<String, Integer> weights) {
+    int sum = 0;
+    for (int value : values) {
+      if (value > 10) {
+        sum += value * weights.getOrDefault("big", 2);
+      } else {
+        sum += value * weights.getOrDefault("small", 1);
+      }
+    }
+    return sum;
+  }
+"""
+
+
+def duplicated_classes(body: str) -> dict[str, str]:
+    """同じ import と中身 (body) を持つ 2 つのクラス。"""
+    return {
+        f"{name}.java": f"package qualitysamples;\n\n{DUPLICATE_IMPORTS}\nfinal class {name} {{\n{body}}}\n"
+        for name in ("First", "Second")
+    }
+
+
+def test_cpd_detects_duplicated_code(tmp_path: Path) -> None:
+    project = copy_project(tmp_path / "project")
+    add_samples(project, duplicated_classes(DUPLICATE_METHOD))
+    result = gradle(project, "cpdCheck")
+    output = result.stdout + result.stderr
+    assert result.returncode != 0, output
+    assert "First.java" in output
+    assert "Second.java" in output
+
+
+def test_cpd_does_not_count_same_imports(tmp_path: Path) -> None:
+    project = copy_project(tmp_path / "project")
+    add_samples(project, duplicated_classes(""))
+    result = gradle(project, "cpdCheck")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
 clean_only = pytest.mark.skipif(not CLEAN, reason="architecture: clean のときだけ")
 
 # 層の向きの検査で落ちる例 (値の {pkg} はプロジェクトのパッケージ名)

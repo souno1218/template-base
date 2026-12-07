@@ -4,14 +4,6 @@ detect = []
 review = "docs/rules/review/common.md"
 
 [[checks]]
-name = "duplication"
-stage = "commit"
-# 重複の検出。Node が無いときは飛ばして警告する
-run = ["npx --yes jscpd@5.4.3"]
-requires = "npx"
-when_exists = "src"
-
-[[checks]]
 name = "instructions"
 stage = "commit"
 # AI ツール向けの指示ファイルが、レビュー観点の本文と食い違っていないか

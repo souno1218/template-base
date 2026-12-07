@@ -22,6 +22,16 @@ stage = "commit"
 run = ["uv run ty check"]
 
 [[checks]]
+name = "duplication"
+stage = "commit"
+# 重複の検出。pylint は duplicate-code だけに使う (ほかの lint は ruff がする)。
+# 6 行以上の同じコードが 2 か所にあれば止める。コメント・docstring・import・引数の並びは数えない
+run = [
+    "uv run pylint --disable=all --enable=duplicate-code --min-similarity-lines=6 --ignore-comments=y --ignore-docstrings=y --ignore-imports=y --ignore-signatures=y --score=n src",
+]
+when_exists = "src"
+
+[[checks]]
 name = "dependency-direction"
 stage = "push"
 # 契約は pyproject.toml の [tool.importlinter]、宣言は .okf/architecture/dependencies.md

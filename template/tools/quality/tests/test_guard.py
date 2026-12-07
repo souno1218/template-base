@@ -176,7 +176,7 @@ def test_modifying_protected_file_needs_ack(repo: Path) -> None:
 
 
 def test_adding_protected_file_passes(repo: Path) -> None:
-    write(repo, ".jscpd.json", "{}\n")
+    write(repo, ".gitlab-ci.yml", "check: {}\n")
     assert check_staged(repo).returncode == 0
 
 

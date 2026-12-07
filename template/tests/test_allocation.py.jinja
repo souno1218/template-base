@@ -1,0 +1,26 @@
+"""お手本のテスト。具体的な値の例と、property-based テスト (Hypothesis) を並べて書く。"""
+
+import pytest
+from hypothesis import given
+from hypothesis import strategies as st
+
+from {{ package_name }}.allocation import split_evenly
+
+
+def test_split_evenly_gives_remainder_to_the_front() -> None:
+    assert split_evenly(10, 3) == [4, 3, 3]
+
+
+def test_split_evenly_rejects_count_below_one() -> None:
+    with pytest.raises(ValueError, match=r"^count は 1 以上$"):
+        split_evenly(10, 0)
+
+
+# property-based テストの例。どんな total と count でも成り立つ性質を、多数の入力で確かめる。
+# 失敗すると、Hypothesis は反例を最も小さい形に縮めて出す
+@given(st.integers(min_value=-10_000, max_value=10_000), st.integers(min_value=1, max_value=100))
+def test_split_evenly_keeps_total_and_balance(total: int, count: int) -> None:
+    parts = split_evenly(total, count)
+    assert len(parts) == count
+    assert sum(parts) == total
+    assert max(parts) - min(parts) <= 1

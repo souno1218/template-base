@@ -69,7 +69,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 
 - **抑制コメントには理由を書く。** `# noqa`・`# ty: ignore`・`# pragma: no mutate`・`@SuppressWarnings`・`// NOPMD` などは、ルールを指定し、同じ行に ` -- 理由` を書く（例: `import foo  # noqa: F401 -- 再エクスポートのため`、`@SuppressWarnings("unchecked") // -- 外部 API の型のため`）。テストを飛ばすときは `reason=` か ` -- 理由` を書く。理由のない抑制は、どうしても通らない。
 - **検査の設定を弱めない・テストを減らさない。** 次の変更には、commit message に `Quality-Ack: <理由>` の行が要る。
-  - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI・`.jscpd.json` の修正や削除
+  - `tools/quality/`・`tools/okf/`・`.pre-commit-config.yaml`・CI の修正や削除
   - Python: `pyproject.toml` の ruff・ty・pytest・coverage・importlinter の設定を弱める変更、mutmut の設定の変更（import-linter の契約を足すのは通る）
   - Java: `buildSrc/`・`config/checkstyle/`・`config/pmd/`・`ArchitectureTest.java` の修正、`build.gradle.kts` から `quality-conventions` を外す変更
   - テストのファイルの削除や、テストを減らす変更

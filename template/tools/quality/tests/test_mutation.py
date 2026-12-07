@@ -138,3 +138,19 @@ def test_sources_keeps_existing_code_files(tmp_path: Path, monkeypatch: pytest.M
         "src/app/data.json": {1},
     }
     assert mutation.sources(changed, Path("src"), ".py") == {"src/app/a.py": {1}}
+
+
+def test_mutmut_is_skipped_on_windows(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    monkeypatch.setattr(mutation, "on_windows", lambda: True)
+    assert mutation.main(["--tool", "mutmut"]) == 0
+    assert "mutmut は Windows で動かないので飛ばす" in capsys.readouterr().err
+
+
+def test_skip_reason_depends_on_tool_and_os(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(mutation, "on_windows", lambda: True)
+    assert mutation.skip_reason("pit", mutation.TOOLS["pit"]) is None
+    assert mutation.skip_reason("mutmut", mutation.TOOLS["mutmut"]) is not None
+    monkeypatch.setattr(mutation, "on_windows", lambda: False)
+    assert mutation.skip_reason("mutmut", mutation.TOOLS["mutmut"]) is None
