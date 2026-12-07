@@ -26,6 +26,13 @@ run = ["uv run --no-project python tools/quality/module_map.py"]
 when_exists = "src"
 
 [[checks]]
+name = "proposal-sections"
+stage = "commit"
+# 承認待ちの Proposal に、雛形 (tools/okf/templates/proposal.md.tmpl) の節がすべて書かれているか
+run = ["uv run --no-project python tools/quality/proposal_sections.py"]
+when_exists = ".okf/proposals"
+
+[[checks]]
 name = "okf"
 stage = "commit"
 run = ["uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict"]
