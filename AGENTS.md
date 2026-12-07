@@ -21,11 +21,15 @@
 uv run --no-project --with copier==9.19.1 --with pytest pytest -q tools/template/tests   # 選んだファイルだけが入るか
 uv run --no-project --with copier==9.19.1 python tools/template/check_template.py         # 全部の言語で検査 (Java は数分)
 uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language python --keep /tmp/p  # 作ったものを残す
+uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language python --lowest  # 依存を下限の版で入れて検査
 ```
 
 - `.jinja` のファイルと、変数や条件を入れたファイル名は最小限にする。言語で変わるのは、ファイルの有無（`copier.yml` の `_exclude`）で分けるのを先に考える。
 - 言語に依らないファイル（`tools/quality/`・`docs/rules/review/` など）は、どの言語のプロジェクトにも同じものを入れる。
 - 新しい関数やクラスを書く前に、同じ働きのものが既にないかを検索で確かめる。レビュー観点は `template/docs/rules/review/` にある。
+- 依存の版は、会社でも入る版にする。会社のパッケージのミラーには、出たばかりの版がしばらく入らない（mutmut 3.10.0 が、出て 5 日後に入らなかった）。
+  - 新しく足す・上げる版（下限と、固定する版の両方）は、出てから 2 週間以上たったものにする。最新版をそのまま書かない。
+  - Python の下限は、使う機能がある最も古い版にする。`--lowest` の検査（CI でも回る）で、下限の版で動くことを確かめる。
 
 ## 検査を弱めない
 

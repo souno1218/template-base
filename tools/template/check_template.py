@@ -12,6 +12,7 @@ Python のプロジェクトの検査が見ない道具 (Java のクリーンア
     ... --quick                    # 言語なしのプロジェクトで、commit 段の検査だけ (pre-commit 用)
     ... --update-from v0.1.0       # その版から作ったプロジェクトを、今の版に copier update する
     ... --keep /tmp/projects       # 作ったプロジェクトを消さずに残す
+    ... --lowest                   # Python の依存を、pyproject.toml に書いた下限の版で入れる
 """
 
 from __future__ import annotations
@@ -112,6 +113,19 @@ def check_extra_tools(project: Path) -> bool:
     return all([run(command, project) for command in commands])
 
 
+def lock_lowest(project: Path) -> bool:
+    """直接の依存を、pyproject.toml に書いた下限の版で uv.lock に固定する。
+
+    このあとの uv run が uv.lock を最新の版で作り直さないように、UV_FROZEN を立てる
+    (立てないと、uv.lock の選び方が既定と違うので、作り直される)。
+    `uv run --no-project --with` で一時的に入れる道具は、uv.lock を使わないので下限の版にならない。
+    """
+    if not run(["uv", "lock", "--resolution", "lowest-direct"], project):
+        return False
+    os.environ["UV_FROZEN"] = "1"
+    return True
+
+
 def check_project(project: Path, *, quick: bool) -> bool:
     if quick:
         return run([*CHECK, "--stage", "commit"], project)
@@ -173,6 +187,8 @@ def check_language(base: Path, language: str, args: argparse.Namespace) -> bool:
     git_init(project)
     if args.update_from and not update_project(project, answers(language)):
         return False
+    if args.lowest and (project / "pyproject.toml").is_file() and not lock_lowest(project):
+        return False
     return check_project(project, quick=args.quick)
 
 
@@ -182,6 +198,11 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--quick", action="store_true", help="言語なしで、commit 段の検査だけ")
     parser.add_argument("--update-from", metavar="REF", help="この版から作って更新する")
     parser.add_argument("--keep", type=Path, help="作ったプロジェクトを置くディレクトリ")
+    parser.add_argument(
+        "--lowest",
+        action="store_true",
+        help="Python の依存を、下限の版で入れる (新しい版がまだ入らない会社のミラーで動くか)",
+    )
     args = parser.parse_args(argv)
     languages = args.language or (["none"] if args.quick else list(LANGUAGES))
 
