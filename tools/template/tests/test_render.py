@@ -54,6 +54,8 @@ COMMON_FILES = [
     "tools/quality/guard.py",
     "tools/quality/module_map.py",
     "tools/quality/mutation.py",
+    "tools/quality/proposal_sections.py",
+    "tools/okf/templates/proposal.md.tmpl",
     "docs/rules/review/common.md",
     "docs/template-updates.md",
 ]
