@@ -62,4 +62,5 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language ${{ matrix.language }} ${{ matrix.options }}
+      # -X utf8: Windows の既定の文字コード (cp1252) では、日本語を出力できずに落ちる
+      - run: uv run --no-project --with copier==9.19.1 python -X utf8 tools/template/check_template.py --language ${{ matrix.language }} ${{ matrix.options }}
