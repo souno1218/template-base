@@ -83,7 +83,9 @@ def gradle(project: Path, *tasks: str) -> subprocess.CompletedProcess[str]:
         [str(project / GRADLEW), "--no-daemon", "--continue", "--quiet", *tasks],
         cwd=project,
         capture_output=True,
+        # Java は OS の文字コードで出力する。読めない文字があっても、テストは止めない
         text=True,
+        errors="replace",
         check=False,
     )
 
@@ -251,7 +253,7 @@ def test_mutation_reports_survivors_on_changed_lines(tmp_path: Path) -> None:
         [sys.executable, "tools/quality/mutation.py", "--tool", "pit"],
         cwd=project,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
     assert result.returncode == 1, result.stdout + result.stderr
@@ -403,7 +405,7 @@ def test_new_usecase_scaffold_passes_lint(tmp_path: Path) -> None:
         [*script, "--port", "OrderRepository"],
         cwd=project,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
     assert created.returncode == 0, created.stdout + created.stderr
@@ -418,6 +420,6 @@ def test_new_usecase_scaffold_passes_lint(tmp_path: Path) -> None:
     )
     assert result.returncode == 0, result.stdout + result.stderr
     # 同じものをもう一度は作らない
-    again = subprocess.run(script, cwd=project, capture_output=True, text=True, check=False)
+    again = subprocess.run(script, cwd=project, capture_output=True, encoding="utf-8", check=False)
     assert again.returncode != 0
     assert "もうある" in again.stderr

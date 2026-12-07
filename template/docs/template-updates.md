@@ -3,6 +3,16 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.8.1
+
+- 変わったこと: Windows で、作ったプロジェクトの検査が通るようにした。テンプレートの CI に、Windows で Python（依存は下限の版）・Java・言語なしのプロジェクトを作って検査する job を足し、そこで見つかった所を直した。
+  - 改行を LF にそろえる `.gitattributes` を足した（`.bat`・`.cmd` は CRLF）。Windows の git（`core.autocrlf=true`）が CRLF で取り出すと、Java の整形の検査（Spotless）が、すべての行を違反として止めていた。
+  - `check.py` が動かす道具を、Python の UTF-8 モード（`PYTHONUTF8=1`）で動かすようにした。Windows の既定の文字コードでは、日本語を出力できずに落ちる道具があった（import-linter の契約の名前など）。pre-commit のフックも、`python -X utf8` で動かす。
+  - 道具のテスト（`tools/quality/tests`）が Windows でも通るようにした（道具の出力を UTF-8 で読む、PATH の区切りを OS に合わせる）。
+- プロジェクト側ですること:
+  - `.pre-commit-config.yaml` を直していたら、衝突を直す。
+  - Windows で、Java の整形の検査が改行で止まったら、`uv run --no-project python tools/quality/check.py --fix` で直す（Spotless が LF に書き直す）。CRLF のまま commit したファイルがあれば、`git add --renormalize .` で LF にして commit する。
+
 ## v0.8.0
 
 - 変わったこと: 会社の環境（Windows・Node 無し）でも、検査が同じように効くようにした。

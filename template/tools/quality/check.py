@@ -156,9 +156,13 @@ def skip_reason(check: Check, root: Path) -> str | None:
 
 
 def run_check(check: Check, root: Path, *, fix: bool) -> bool:
+    # Python の道具は UTF-8 モードで動かす。Windows の既定の文字コード (cp1252 など) では、
+    # 日本語を出力できずに落ちる道具がある (import-linter の契約の名前など)
+    env = os.environ | {"PYTHONUTF8": "1"}
     for command in [*(check.fix if fix else []), *check.run]:
         print(f"[check] {check.profile}/{check.name}: {command}", flush=True)
-        if subprocess.run(command_args(command), cwd=root, check=False).returncode != 0:
+        result = subprocess.run(command_args(command), cwd=root, env=env, check=False)
+        if result.returncode != 0:
             return False
     return True
 
