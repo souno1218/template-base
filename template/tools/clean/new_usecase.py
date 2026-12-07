@@ -93,7 +93,8 @@ def write_new(path: Path, text: str) -> None:
     if path.exists():
         raise SystemExit(f"[new-usecase] もうある: {path.relative_to(ROOT).as_posix()}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text, encoding="utf-8")
+    # 改行は OS に依らず LF にする (Windows の既定の CRLF では、Spotless が止める)
+    path.write_text(text, encoding="utf-8", newline="\n")
     print(f"[new-usecase] 作った: {path.relative_to(ROOT).as_posix()}")
 
 
@@ -105,7 +106,7 @@ def add_to_map(place: str) -> None:
         return
     last_row = max(i for i, line in enumerate(lines) if line.startswith("|"))
     lines.insert(last_row + 1, f"| `{place}` | (この機能の役割を書く) | なし |")
-    map_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    map_path.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
     print(f"[new-usecase] 地図に足した: {place} (役割を書く)")
 
 
