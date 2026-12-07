@@ -2,6 +2,8 @@
 
 ## 2026-12-07
 
+* **Creation**: [会社の環境の制約](references/company-environment.md)を書いた。
+* **Creation**: [会社の環境で検査が同じように効くようにする判断](decisions/company-environment.md)を書き、[提案](proposals/company-environment.md)を承認済みにした。
 * **Creation**: [会社の環境で検査が同じように効くようにする提案](proposals/company-environment.md)を書いた（承認待ち）。
 * **Creation**: [施策の範囲を Proposal に書かせる判断](decisions/task-scope.md)を書き、[提案](proposals/task-scope.md)を承認済みにした。
 * **Creation**: [施策の範囲を Proposal に書かせる提案](proposals/task-scope.md)を書いた（承認待ち）。

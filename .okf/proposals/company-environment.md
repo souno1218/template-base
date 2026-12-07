@@ -3,7 +3,7 @@ type: Proposal
 title: 会社の環境 (Windows・Node 無し・遅れて入るパッケージ) で、テンプレートの検査が同じように効くようにする
 description: 会社の環境の制約を記録し、Windows での検査を CI で確かめ、Node の要る重複の検査を言語ごとの道具に置き換え、Windows で動かない mutmut をはっきり飛ばし、Python にも property-based テストのお手本を置く提案。
 tags: [quality, windows, company, ci, python, java]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2026-12-07T11:30:00Z" }
 sources:
   - id: base-proposal
@@ -64,12 +64,11 @@ sources:
 
 # 未決事項
 
-1. Python の重複の基準（何行以上で止めるか）。案は、pylint の `min-similarity-lines` を 6 にし、コメント・docstring・import は数えない。
-2. pylint の版。版の決め方に従い、出てから 2 週間以上たった版を下限にする。
-3. 版の出し方。案は 2 つに分ける。
-   - v0.8.0: 1・3・4・5（重複の検査の道具が変わるので、minor の版にする）。
-   - v0.8.1 以降: 2 の Windows の job と、そこで見つかった問題の修正。
-   - 2 を先に入れると、どこが壊れているかが先に分かる。ただ、重複の検査を置き換えたあとでないと、Windows の job が jscpd（npx）の分だけ会社と違ってしまう。そのため 3 を先にする。
+なし。次の 3 点は、2026-12-07 に人間と決めた（案のとおり）。
+
+1. Python の重複の基準は、pylint の `min-similarity-lines` を 6 にし、コメント・docstring・import は数えない。
+2. pylint の下限は、出てから 2 週間以上たった版にし、`--lowest` の検査で動くことを確かめる。
+3. 版は 2 つに分ける。v0.8.0 で範囲の 1・3・4・5 を、次の版で 2（Windows の job と、そこで見つかった問題の修正）を出す。
 
 # 方法
 
@@ -80,7 +79,7 @@ sources:
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2026-12-07 に人間が承認した。判断は [Decision](../decisions/company-environment.md) に書いた。
 
 [^base-proposal]: base-proposal
 [^updates]: updates
