@@ -6,7 +6,7 @@
    (例: `import foo  # noqa: F401 -- 再エクスポートのため`)。pytest の skip / xfail は
    `reason=` を書いてもよい。これは Quality-Ack では通さない。
 2. 検査の設定の変更 (pyproject.toml の ruff・ty・pytest・coverage・importlinter の表、
-   pre-commit・CI・jscpd の設定、このディレクトリのツールと設定、Java の buildSrc と
+   pre-commit・CI の設定、このディレクトリのツールと設定、Java の buildSrc と
    config/ の検査の設定、build.gradle から検査の plugin を外す変更、依存の向きの検査
    ArchitectureTest.java)。pyproject.toml で厳しくする方向の変更 (ルールや契約を足す、
    無視を外す、基準を上げる) は通す。
@@ -68,7 +68,6 @@ TEST_PATHS = ("tests/*", "src/test/*")
 # 変更 (修正・削除) に Quality-Ack が要るファイル。新しく足すのは通す
 PROTECTED_PATHS = (
     ".pre-commit-config.yaml",
-    ".jscpd.json",
     ".gitlab-ci.yml",
     ".github/workflows/*",
     "tools/quality/*",

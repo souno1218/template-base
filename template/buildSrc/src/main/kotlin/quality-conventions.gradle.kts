@@ -3,6 +3,7 @@
 // - 整形: Spotless (google-java-format)
 // - 命名と構造: Checkstyle (config/checkstyle/checkstyle.xml)
 // - 冗長さと使っていないコード: PMD (config/pmd/ruleset.xml)
+// - 重複: PMD の CPD (cpdCheck。50 トークン以上の同じ並びが 2 か所にあれば止める。import は数えない)
 // - バグの型と null 安全: Error Prone と NullAway (コンパイルのときに止める)
 // - テストとカバレッジ: JUnit と JaCoCo (変更した行のカバレッジは tools/quality/diff_coverage.py)
 // - ミューテーションテスト: PIT (手で回す。変更した行に絞るのは tools/quality/mutation.py)
@@ -74,6 +75,25 @@ pmd {
     ruleSets = emptyList()
     ruleSetFiles = rootProject.files("config/pmd/ruleset.xml")
     isConsoleOutput = true
+}
+
+// 重複の検出: PMD の CPD。PMD と同じ版を使い、Node の要る道具は使わない
+val cpd: Configuration by configurations.creating
+dependencies {
+    cpd("net.sourceforge.pmd:pmd-cli:${pmd.toolVersion}")
+    cpd("net.sourceforge.pmd:pmd-java:${pmd.toolVersion}")
+}
+
+val cpdCheck by tasks.registering(JavaExec::class) {
+    group = "verification"
+    description = "PMD の CPD で、コードの重複を見つける"
+    val sources = listOf("src/main/java", "src/test/java").map { layout.projectDirectory.dir(it) }
+    inputs.files(sources.map { fileTree(it) })
+    classpath = cpd
+    mainClass = "net.sourceforge.pmd.cli.PmdCli"
+    // 同じ並びのトークンが 50 以上、2 か所にあれば、終了コードが 0 でなくなる
+    args("cpd", "--language", "java", "--minimum-tokens", "50")
+    args(sources.filter { it.asFile.isDirectory }.flatMap { listOf("--dir", it.asFile.path) })
 }
 
 tasks.test {

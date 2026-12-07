@@ -8,7 +8,8 @@
     Python: mutmut (pyproject.toml の [tool.mutmut])
     Java:   PIT (buildSrc の quality-conventions)
 
-遅いので、手で回す (check.py の deep の段)。
+遅いので、手で回す (check.py の deep の段)。mutmut は Windows で動かないので、Windows では
+理由を出して飛ばす (WSL で回すか、CI の週に 1 回の結果を見る)。
     uv run --no-project python tools/quality/check.py --only-stage deep
     uv run python tools/quality/mutation.py --tool mutmut        # Python で直接回す
     uv run --no-project python tools/quality/mutation.py --tool pit   # Java で直接回す
@@ -246,12 +247,25 @@ class Tool:
     suffix: str
     run: Callable[[ChangedLines], list[Mutant] | None]
     hint: Callable[[Mutant], str]
+    runs_on_windows: bool
 
 
 TOOLS = {
-    "mutmut": Tool(PYTHON_SOURCE, ".py", run_mutmut, mutmut_hint),
-    "pit": Tool(JAVA_SOURCE, ".java", run_pit, pit_hint),
+    # mutmut は os.fork を使うので、Windows では動かない
+    "mutmut": Tool(PYTHON_SOURCE, ".py", run_mutmut, mutmut_hint, runs_on_windows=False),
+    "pit": Tool(JAVA_SOURCE, ".java", run_pit, pit_hint, runs_on_windows=True),
 }
+
+
+def on_windows() -> bool:
+    return os.name == "nt"
+
+
+def skip_reason(name: str, tool: Tool) -> str | None:
+    """この環境で回せない道具なら、その理由。"""
+    if on_windows() and not tool.runs_on_windows:
+        return f"{name} は Windows で動かないので飛ばす。WSL で回すか、CI の週に 1 回の結果を見る"
+    return None
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -260,8 +274,12 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--all", action="store_true", help="変えた行でなく、すべてのコード")
     args = parser.parse_args(argv)
 
-    config = load_config()
     tool = TOOLS[args.tool]
+    reason = skip_reason(args.tool, tool)
+    if reason is not None:
+        print(f"[mutation] {reason}", file=sys.stderr)
+        return 0
+    config = load_config()
     if args.all:
         changed = all_lines(tool.source, tool.suffix)
     else:

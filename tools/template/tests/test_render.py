@@ -19,9 +19,12 @@ LANGUAGE_FILES = {
         ".python-version",
         "src/sample_app/__init__.py",
         "tests/test_smoke.py",
+        "src/sample_app/allocation.py",
+        "tests/test_allocation.py",
         "tests/quality/test_lint_rules.py",
         "tests/quality/test_import_rules.py",
         "tests/quality/test_mutation_rules.py",
+        "tests/quality/test_duplication_rules.py",
         ".github/instructions/python.instructions.md",
     ],
     "java": [

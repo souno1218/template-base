@@ -3,6 +3,21 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.8.0
+
+- 変わったこと: 会社の環境（Windows・Node 無し）でも、検査が同じように効くようにした。
+  - 重複の検出を、Node の要る jscpd から、言語ごとの道具に置き換えた。家と会社で同じ道具を使う。
+    - Java: PMD の CPD（`./gradlew cpdCheck`。commit の段の `gradle-lint` で回る）。50 トークン以上の同じ並びが 2 か所にあれば止まる。import は数えない。PMD と同じ版を使う。
+    - Python: pylint の `duplicate-code` だけを回す（commit の段の `duplication`）。`src/` の中で、6 行以上の同じコードが 2 か所にあれば止まる。コメント・docstring・import・引数の並びは数えない。pylint は開発用の依存に足した（ほかの lint は今までどおり ruff）。
+    - `.jscpd.json` と、jscpd のテストを消した。言語なしのプロジェクトでは、重複の検査は無くなった。
+  - mutmut は Windows で動かないので、Windows で `mutation.py --tool mutmut` を回すと、理由を出して飛ばすようにした（今までは落ちていた）。WSL で回すか、CI の週に 1 回の結果を見る。Java の PIT は Windows でも回る。
+  - Python のプロジェクトに、property-based テストのお手本を足した（`src/<パッケージ>/allocation.py` の `split_evenly` と、`tests/test_allocation.py`）。
+- プロジェクト側ですること:
+  - Python: `uv sync` で pylint を入れる。`pyproject.toml` は衝突しやすいので、`pylint` が入ったかを確かめる。
+  - 検査を回し（`uv run --no-project python tools/quality/check.py`）、今まで見つかっていなかった重複があれば直す。jscpd は Python の `src/` 全体を見ていたが、基準（行数とトークン数）が変わるので、見つかるものが変わる。
+  - `.jscpd.json` を直していたら、更新で消えずに残る。要らないので消す。
+  - お手本（Python の `allocation`）は、プロジェクトの機能ができたら消してよい。
+
 ## v0.7.2
 
 - 変わったこと: Python の開発用の依存の下限を、会社でも入る版に下げた。
