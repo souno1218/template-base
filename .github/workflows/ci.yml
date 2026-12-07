@@ -26,6 +26,8 @@ jobs:
       - run: uv run --no-project --with copier==9.19.1 --with pytest pytest -q -p no:cacheprovider tools/template/tests
       # 言語ごとにプロジェクトを作り、push までの検査と、検査の道具のテストを回す
       - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py
+      # Python の依存を下限の版で入れても動くか (会社のミラーには、出たばかりの版が無い)
+      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language python --lowest
       # 最新の版 (タグ) から作ったプロジェクトを、この版に copier update できるか
       - name: update from the latest tag
         run: |
