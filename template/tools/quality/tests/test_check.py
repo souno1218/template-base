@@ -9,6 +9,10 @@ from pathlib import Path
 
 import pytest
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
+from check import decode_text
+
 QUALITY = Path(__file__).resolve().parents[1]
 REVIEW_DOCS = QUALITY.parents[1] / "docs" / "rules" / "review"
 
@@ -129,3 +133,16 @@ def test_review_prompt_docs_only_includes_agents(repo: Path) -> None:
     result = run(repo, "review_prompt.py", "--docs-only", "--out", "-")
     assert "# 規約" in result.stdout
     assert "レビュー観点 (共通)" in result.stdout
+
+
+def test_decode_text_reads_utf8_and_shift_jis_lines() -> None:
+    data = "UTF-8 の行\n".encode() + "Shift_JIS の行\r\n".encode("cp932") + b"bad \x81\n"
+    assert decode_text(data) == "UTF-8 の行\nShift_JIS の行\nbad \ufffd\n"
+
+
+def test_review_prompt_reads_shift_jis_diff(repo: Path) -> None:
+    (repo / "pyproject.toml").write_text("", encoding="utf-8")
+    (repo / "app.py").write_bytes("# 合計を返す\nTOTAL = 1\n".encode("cp932"))
+    result = run(repo, "review_prompt.py", "--out", "-")
+    assert result.returncode == 0, result.stderr
+    assert "+# 合計を返す" in result.stdout
