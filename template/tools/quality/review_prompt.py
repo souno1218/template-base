@@ -23,7 +23,7 @@ import sys
 import tomllib
 from pathlib import Path
 
-from check import QUALITY_DIR, ROOT, Profile, active_profiles
+from check import QUALITY_DIR, ROOT, Profile, active_profiles, decode_text
 
 REQUEST = """\
 # レビューの依頼
@@ -49,14 +49,9 @@ DOCS_ONLY_REQUEST = """\
 
 def git(*args: str) -> str:
     result = subprocess.run(
-        ["git", "-c", "core.quotePath=false", *args],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        check=False,
+        ["git", "-c", "core.quotePath=false", *args], cwd=ROOT, capture_output=True, check=False
     )
-    return result.stdout if result.returncode == 0 else ""
+    return decode_text(result.stdout) if result.returncode == 0 else ""
 
 
 def load_config() -> dict[str, object]:
@@ -74,10 +69,9 @@ def changed_paths(diff_args: list[str]) -> list[str]:
 
 def untracked_diff(path: str) -> str:
     """git に登録していない新しいファイルを、追加の差分の形にする。"""
-    try:
-        lines = (ROOT / path).read_text(encoding="utf-8").splitlines()
-    except UnicodeDecodeError:
-        lines = ["(テキストでないファイル)"]
+    data = (ROOT / path).read_bytes()
+    # git と同じく、NUL のバイトを含むものをテキストでないファイルとみなす
+    lines = ["(テキストでないファイル)"] if b"\0" in data else decode_text(data).splitlines()
     added = "".join(f"+{line}\n" for line in lines)
     return f"--- /dev/null\n+++ b/{path}\n@@ -0,0 +1,{len(lines)} @@\n{added}"
 
