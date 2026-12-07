@@ -42,6 +42,16 @@ jobs:
   # 制約は .okf/references/company-environment.md にある
   windows:
     runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # Python の依存は、会社のミラーで入る下限の版で入れる
+        include:
+          - language: python
+            options: --lowest
+          - language: none
+          - language: java
+          - language: java-clean
     steps:
       - uses: actions/checkout@v4
         with:
@@ -52,6 +62,4 @@ jobs:
           java-version: "21"
       - uses: gradle/actions/setup-gradle@v4
       - uses: astral-sh/setup-uv@v5
-      # Python は、会社のミラーに合わせて依存を下限の版で入れる
-      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language python --lowest
-      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language none --language java --language java-clean
+      - run: uv run --no-project --with copier==9.19.1 python tools/template/check_template.py --language ${{ matrix.language }} ${{ matrix.options }}
