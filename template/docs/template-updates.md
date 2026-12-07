@@ -9,6 +9,7 @@
   - 改行を LF にそろえる `.gitattributes` を足した（`.bat`・`.cmd` は CRLF）。Windows の git（`core.autocrlf=true`）が CRLF で取り出すと、Java の整形の検査（Spotless）が、すべての行を違反として止めていた。
   - `check.py` が動かす道具を、Python の UTF-8 モード（`PYTHONUTF8=1`）で動かすようにした。Windows の既定の文字コードでは、日本語を出力できずに落ちる道具があった（import-linter の契約の名前など）。pre-commit のフックも、`python -X utf8` で動かす。
   - 道具のテスト（`tools/quality/tests`）が Windows でも通るようにした（道具の出力を UTF-8 で読む、PATH の区切りを OS に合わせる）。
+  - Java のクリーンアーキテクチャ版で、ユースケースの雛形を作る道具（`tools/clean/new_usecase.py`）が、Windows でも LF でファイルを書くようにした（CRLF で書くと、作った直後のファイルを Spotless が止めていた）。
 - プロジェクト側ですること:
   - `.pre-commit-config.yaml` を直していたら、衝突を直す。
   - Windows で、Java の整形の検査が改行で止まったら、`uv run --no-project python tools/quality/check.py --fix` で直す（Spotless が LF に書き直す）。CRLF のまま commit したファイルがあれば、`git add --renormalize .` で LF にして commit する。
