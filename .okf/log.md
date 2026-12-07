@@ -1,5 +1,9 @@
 # 知識ベースの履歴
 
+## 2026-12-07
+
+* **Creation**: [施策の範囲を Proposal に書かせる提案](proposals/task-scope.md)を書いた（承認待ち）。
+
 ## 2026-12-03
 
 * **Creation**: [Copier 9.19.1 の仕様の参照メモ](references/copier.md)を書いた（段階 2C）。
