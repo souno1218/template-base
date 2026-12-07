@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+* **Creation**: [施策の範囲を Proposal に書かせる判断](decisions/task-scope.md)を書き、[提案](proposals/task-scope.md)を承認済みにした。
 * **Creation**: [施策の範囲を Proposal に書かせる提案](proposals/task-scope.md)を書いた（承認待ち）。
 
 ## 2026-12-03

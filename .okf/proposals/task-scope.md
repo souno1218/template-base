@@ -3,7 +3,7 @@ type: Proposal
 title: 施策の「やること・やらないこと」を Proposal に書かせ、必要な節をプロジェクトごとに決められるようにする
 description: できるプロジェクトの Proposal に、範囲・範囲外・受け入れ基準・未決事項の節を足して、承認前に節がそろっているかを機械で確かめる。必要な節はプロジェクトの Proposal の雛形の見出しで決め、プロジェクトごとに変えられるようにする提案。
 tags: [process, okf, ai]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2026-12-07T00:16:39Z" }
 sources:
   - id: jetbrains-air
@@ -66,9 +66,11 @@ AI が推測で仕様を足したり、頼まれていない範囲まで手を�
 
 # 未決事項
 
-1. 検査を置く場所。案は `tools/quality/proposal_sections.py`。`tools/okf/` は OKF から写した道具の置き場なので、そこには足さない。
-2. 要る節の基準を、雛形の見出しから読むこと。`tools/okf/templates/` は guard が守っているので、プロジェクトで雛形の見出しを変えるには、その commit に `Quality-Ack` が要る。私は、節を消すのは検査を弱める変更なので、人間の確認が要るのが正しいと考えている。プロジェクトを作った直後に、人間が一度決める使い方を想定する。
-3. 未決事項が残ったまま承認してよいか。この提案では止めない（「なし」以外でも通す）。承認のときに人間が見る前提にする。
+なし。次の 3 点は、2026-12-07 に人間と決めた。
+
+1. 検査は `tools/quality/proposal_sections.py` に置く。`tools/okf/` は OKF から写した道具の置き場なので、そこには足さない。
+2. 要る節は、雛形の見出しから読む。`tools/okf/templates/` は guard が守っているので、プロジェクトで雛形の見出しを変えるには、その commit に `Quality-Ack` が要る。節を消すのは検査を弱める変更なので、人間が確かめる。
+3. 未決事項に項目が残っていても、検査は止めない。承認待ちの Proposal は、人間に聞きたいことを並べる場所なので。承認のときに人間が中身を見る。検査は節が書かれているかだけを見て、中身の良し悪しは見ない。
 
 # 方法
 
@@ -78,7 +80,7 @@ AI が推測で仕様を足したり、頼まれていない範囲まで手を�
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2026-12-07 に人間が承認した。判断は [Decision](../decisions/task-scope.md) に書いた。
 
 [^jetbrains-air]: jetbrains-air
 [^takt]: takt
