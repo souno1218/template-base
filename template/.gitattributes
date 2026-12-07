@@ -1,0 +1,6 @@
+# 改行は、どの OS でも LF にそろえる。Windows の git (core.autocrlf=true) が CRLF で
+# 取り出すと、整形の検査 (Spotless など) が、すべての行を違反として止める。
+* text=auto eol=lf
+# Windows のバッチファイルは CRLF でないと動かないことがある
+*.bat text eol=crlf
+*.cmd text eol=crlf

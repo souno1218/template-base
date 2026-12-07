@@ -28,7 +28,7 @@ fail_under = 90
 
 def git(repo: Path, *args: str) -> str:
     return subprocess.run(
-        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+        ["git", *args], cwd=repo, check=True, capture_output=True, encoding="utf-8"
     ).stdout
 
 
@@ -61,7 +61,7 @@ def check_staged(repo: Path, message: str = "変更") -> subprocess.CompletedPro
         [sys.executable, str(GUARD), "--commit-msg", str(msg)],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
 
@@ -199,7 +199,7 @@ def check_staged_in(repo: Path, root: str) -> subprocess.CompletedProcess[str]:
         [sys.executable, str(GUARD), "--root", root, "--commit-msg", str(msg)],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
 
@@ -364,7 +364,7 @@ def run_range(repo: Path, spec: str) -> subprocess.CompletedProcess[str]:
         [sys.executable, str(GUARD), "--range", spec],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
 
@@ -439,7 +439,7 @@ def test_shift_jis_commit_message_ack_is_read(repo: Path) -> None:
         [sys.executable, str(GUARD), "--commit-msg", str(msg)],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
     assert result.returncode == 0, result.stderr

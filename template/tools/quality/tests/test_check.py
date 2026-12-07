@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -16,13 +17,19 @@ from check import decode_text
 QUALITY = Path(__file__).resolve().parents[1]
 REVIEW_DOCS = QUALITY.parents[1] / "docs" / "rules" / "review"
 
-PASS = f'"{Path(sys.executable).as_posix()} -c pass"'
-FAIL = f'"{Path(sys.executable).as_posix()} -c \\"raise SystemExit(1)\\""'
+PYTHON = Path(sys.executable).as_posix()
+PASS = f'"{PYTHON} -c pass"'
+FAIL = f'"{PYTHON} -c \\"raise SystemExit(1)\\""'
+UTF8_MODE = f'"{PYTHON} -c \\"import sys; raise SystemExit(not sys.flags.utf8_mode)\\""'
+# 検査の道具を探す PATH。この Python と git だけを置く
+TEST_PATH = os.pathsep.join(
+    str(Path(path).parent) for path in (sys.executable, shutil.which("git") or "git")
+)
 
 
 def git(repo: Path, *args: str) -> str:
     return subprocess.run(
-        ["git", *args], cwd=repo, check=True, capture_output=True, text=True
+        ["git", *args], cwd=repo, check=True, capture_output=True, encoding="utf-8"
     ).stdout
 
 
@@ -53,9 +60,9 @@ def run(repo: Path, script: str, *args: str) -> subprocess.CompletedProcess[str]
         [sys.executable, str(repo / "tools" / "quality" / script), *args],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
-        env={"CI": "1", "PATH": str(Path(sys.executable).parent) + ":/usr/bin:/bin"},
+        env=os.environ | {"CI": "1", "PATH": TEST_PATH},
     )
 
 
@@ -86,6 +93,22 @@ def test_stage_selects_checks_and_reports_failure(repo: Path) -> None:
     assert result.returncode == 1
     assert "t/slow" in result.stderr
     assert run(repo, "check.py", "--only-stage", "commit").returncode == 0
+
+
+def test_checks_run_python_in_utf8_mode(repo: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Windows の既定の文字コードでも、道具が日本語を出力できるようにする。"""
+    use_profiles(repo, f'name = "t"\n[[checks]]\nname = "utf8"\nrun = [{UTF8_MODE}]\n')
+    # -X utf8 は check.py にだけ効き、検査で動かす道具には伝わらない
+    monkeypatch.delenv("PYTHONUTF8")
+    result = subprocess.run(
+        [sys.executable, "-X", "utf8", str(repo / "tools" / "quality" / "check.py")],
+        cwd=repo,
+        capture_output=True,
+        encoding="utf-8",
+        check=False,
+        env=os.environ | {"CI": "1", "PATH": TEST_PATH},
+    )
+    assert result.returncode == 0, result.stderr
 
 
 def test_missing_tool_is_skipped_with_warning(repo: Path) -> None:

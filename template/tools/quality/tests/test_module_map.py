@@ -37,7 +37,7 @@ def check(repo: Path) -> subprocess.CompletedProcess[str]:
         [sys.executable, str(repo / "tools" / "quality" / "module_map.py")],
         cwd=repo,
         capture_output=True,
-        text=True,
+        encoding="utf-8",
         check=False,
     )
 

@@ -2,6 +2,8 @@
 # `uvx pre-commit install` (Python のプロジェクトでは `uv run pre-commit install`) で、
 # commit・commit message・push の 3 つのフックがまとめて入る。
 # 会社の GitLab では CI が動かないので、ここが最後の砦になる。`--no-verify` で飛ばさないこと。
+# Python の道具は UTF-8 モード (-X utf8) で動かす。Windows の既定の文字コードで出力すると、
+# 日本語が書けずに落ちたり、pre-commit の表示で化けたりする。
 default_install_hook_types: [pre-commit, commit-msg, pre-push]
 default_stages: [pre-commit]
 repos:
@@ -9,19 +11,19 @@ repos:
     hooks:
       - id: quality-check-commit
         name: 検査 (commit)
-        entry: uv run --no-project python tools/quality/check.py --stage commit --fix
+        entry: uv run --no-project python -X utf8 tools/quality/check.py --stage commit --fix
         language: system
         pass_filenames: false
         always_run: true
       - id: quality-guard
         name: 検査を弱める変更の検出
-        entry: uv run --no-project python tools/quality/guard.py --commit-msg
+        entry: uv run --no-project python -X utf8 tools/quality/guard.py --commit-msg
         language: system
         stages: [commit-msg]
         always_run: true
       - id: quality-check-push
         name: 検査 (push)
-        entry: uv run --no-project python tools/quality/check.py --only-stage push
+        entry: uv run --no-project python -X utf8 tools/quality/check.py --only-stage push
         language: system
         stages: [pre-push]
         pass_filenames: false

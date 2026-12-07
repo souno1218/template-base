@@ -47,6 +47,7 @@ COMMON_FILES = [
     "AGENTS.md",
     "CLAUDE.md",
     "README.md",
+    ".gitattributes",
     ".gitignore",
     ".pre-commit-config.yaml",
     ".okf/index.md",
