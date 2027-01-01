@@ -68,6 +68,7 @@ TEST_PATHS = ("tests/*", "src/test/*")
 # 変更 (修正・削除) に Quality-Ack が要るファイル。新しく足すのは通す
 PROTECTED_PATHS = (
     ".pre-commit-config.yaml",
+    ".claude/settings.json",
     ".gitlab-ci.yml",
     ".github/workflows/*",
     "tools/quality/*",
