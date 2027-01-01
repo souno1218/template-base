@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Creation**: [Decision の必須化とフックの自動導入の提案](proposals/decision-required.md)を書いた（承認待ち）。
 * **Creation**: [Python の検査を強める判断](decisions/python-strictness.md)を書いた。
 
 ## 2026-12-07
