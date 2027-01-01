@@ -5,7 +5,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 ## 開発環境
 
 {% if language == 'python' -%}
-- Python は uv で管理する（`uv sync`）。lint と整形は ruff、型検査は ty、テストは pytest。
+- Python は uv で管理する（`uv sync`）。lint と整形は ruff、型検査は ty、テストは pytest。関数の引数と戻り値には、型ヒントを書く。
 {%- elif language == 'java' -%}
 - Java 21 と Gradle。Gradle はラッパー（`./gradlew`、Windows では `gradlew.bat`）で動かす。
 - 検査の道具は次のとおり。設定は `buildSrc/src/main/kotlin/quality-conventions.gradle.kts` と `config/` にある。

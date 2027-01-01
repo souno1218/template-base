@@ -18,7 +18,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
     "pyyaml>=6.0.2",
-    "ruff>=0.6",
+    "ruff>=0.8",
     "ty>=0.0.107",
 ]
 
@@ -50,6 +50,9 @@ select = [
     "ERA",  # コメントアウトしたコード
     "PT",   # pytest の書き方
     "PGH",  # コードを指定しない noqa / type: ignore
+    "ANN",  # 型ヒントの書き忘れ (書いていないと、型検査が素通りする)
+    "BLE",  # except Exception などで、まとめて捕まえる
+    "PTH",  # os.path ではなく pathlib を使う
 ]
 # 日本語の全角文字（括弧・句読点）を docstring やコメントに書くため無効にする
 ignore = ["RUF001", "RUF002", "RUF003"]
