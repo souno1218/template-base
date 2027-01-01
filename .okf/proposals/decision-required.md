@@ -3,7 +3,7 @@ type: Proposal
 title: コードと知識ドキュメントを同期させる
 description: 文書からコードとテストへのリンクを必須にし、コードを変えたら文書の見直しと判断の記録を求め、git のフックを自動で入れて、今の状態は正しく理由は辿れる状態を保つ提案。
 tags: [process, okf, quality, ai]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2027-01-01T18:20:00Z" }
 ---
 
@@ -76,4 +76,4 @@ generated: { by: "claude/claude-code", at: "2027-01-01T18:20:00Z" }
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2027-01-01 に人間が、未決事項を案のとおりで承認した。判断は [Decision](../decisions/doc-sync.md) に書いた。
