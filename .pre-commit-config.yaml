@@ -51,3 +51,10 @@ repos:
         stages: [pre-push]
         pass_filenames: false
         always_run: true
+      - id: decision-record
+        name: 決まりを変えた branch に Decision があるか
+        entry: uv run --no-project python template/tools/quality/decision_record.py --root . --path 'template/*' --path 'tools/*' --path copier.yml --path .pre-commit-config.yaml --path .claude/settings.json --path '.github/workflows/*'
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

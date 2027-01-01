@@ -16,3 +16,21 @@ context_docs = [
     ".okf/references/glossary.md",
     ".okf/architecture/module-map.md",
 ]
+
+# 変えたら判断の記録 (.okf/decisions/) を求めるファイル。decision_record.py が使う
+decision_required_paths = [
+    "AGENTS.md",
+    ".pre-commit-config.yaml",
+    ".claude/settings.json",
+    ".gitlab-ci.yml",
+    ".github/workflows/*",
+    ".okf/architecture/*",
+    "docs/rules/*",
+    "tools/quality/*",
+    "tools/okf/*",
+    "pyproject.toml",
+    "build.gradle.kts",
+    "buildSrc/*",
+    "config/*",
+    "src/test/java/*ArchitectureTest.java",
+]

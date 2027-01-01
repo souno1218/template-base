@@ -3,6 +3,15 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.10.0
+
+- 変わったこと:
+  - 決まりを変えた branch に `.okf/decisions/` の Decision が無いと、push と CI で止まる（`tools/quality/decision_record.py`）。記録の要らない変更は、commit message の `No-Decision: <理由>` の行で通る。
+  - Claude Code のクラウドのセッションの開始時に、git のフックが入る（`.claude/settings.json`）。guard は、このファイルの変更に `Quality-Ack` を求める。
+- プロジェクト側ですること:
+  - この版を取り込む branch には、Decision を書くか `No-Decision:` の行を書く。
+  - `.claude/settings.json` を自分で作っていて衝突したら、両方のフックを残す。
+
 ## v0.9.0
 
 - 変わったこと: 知識ドキュメントを、今の状態を書くものと経緯を残すものに分けた。
