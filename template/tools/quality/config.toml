@@ -12,6 +12,7 @@ mutation_score_fail_under = 80
 
 # review_prompt.py がレビュー依頼文に含める文書 (あるものだけ含める)
 context_docs = [
+    ".okf/specs/overview.md",
     ".okf/references/glossary.md",
     ".okf/architecture/module-map.md",
 ]
