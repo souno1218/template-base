@@ -7,6 +7,7 @@
 
 - 変わったこと: Python の検査を強め、レビュー観点を見直した。
   - ruff のルールに `ANN`（型ヒントの書き忘れ）・`BLE`（`except Exception` などで、まとめて捕まえる）・`PTH`（`os.path` ではなく `pathlib` を使う）を足した。
+  - ty の `possibly-unresolved-reference`（`if` の中でしか代入していない変数を、外で使う）を error にした。
   - レビュー観点に、外から入るデータを入口で検証しているかを足した。ruff で見つかるようになった項目は外した。
 - プロジェクト側ですること:
   - `pyproject.toml` が衝突したら、`select` に `ANN`・`BLE`・`PTH` を残し、`ruff` の下限を `>=0.8` にする（古い版は `self` の型ヒントまで求める）。

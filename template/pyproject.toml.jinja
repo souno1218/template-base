@@ -70,6 +70,10 @@ python-version = "3.12"
 [tool.ty.src]
 include = ["src", "tests", "tools/quality"]
 
+[tool.ty.rules]
+# if の中でしか代入していない変数を、外で使う
+possibly-unresolved-reference = "error"
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 # カバレッジ（分岐を含む）を毎回測り、diff-cover が読む coverage.xml を書く
