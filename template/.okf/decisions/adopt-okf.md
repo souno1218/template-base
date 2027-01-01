@@ -13,7 +13,7 @@ sources:
 
 # 判断
 
-プロジェクトの知識ドキュメント（提案・判断・実験・設計・参照）は、`.okf/` に OKF v0.3 のバンドルとして置く。[^okf-spec]
+プロジェクトの知識ドキュメント（仕様・設計・提案・判断・参照）は、`.okf/` に OKF v0.3 のバンドルとして置く。[^okf-spec]
 
 # 理由
 
@@ -22,7 +22,7 @@ sources:
 
 # 運用
 
-- `type` は Proposal / Decision / Experiment / Architecture / Reference を標準にする。
+- `type` は Spec / Architecture / Proposal / Decision / Reference を標準にする。Spec と Architecture は今の状態に書き直し、Proposal と Decision は足していく。
 - 変更は `tools/okf/validate.py --strict` を通す（pre-commit と CI で実行）。
 - 人間の確認を `verified` に記録するのは、本人が id を明示したときだけにする。
 

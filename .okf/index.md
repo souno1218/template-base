@@ -6,6 +6,7 @@ description: このプロジェクトの施策の提案・判断・実験結果�
 
 # プロジェクト知識ベース
 
+* [Spec](specs/index.md) - テンプレートが今守ること
 * [Proposal](proposals/index.md) - 施策の開始前に人間が承認する提案書
 * [Decision](decisions/index.md) - 採用・不採用などの判断とその理由
 * [Experiment](experiments/index.md) - 実験の設定・結果・考察

@@ -54,6 +54,7 @@ COMMON_FILES = [
     ".okf/architecture/dependencies.md",
     ".okf/architecture/module-map.md",
     ".okf/references/glossary.md",
+    ".okf/specs/overview.md",
     "tools/quality/check.py",
     "tools/quality/guard.py",
     "tools/quality/module_map.py",

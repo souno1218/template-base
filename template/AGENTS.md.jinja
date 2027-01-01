@@ -88,17 +88,24 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 このプロジェクトの知識ドキュメントは `.okf/` の Open Knowledge Format (OKF) v0.3 バンドルに置く。検討や実装を始める前に、必ず次を読むこと。
 
 1. `.okf/index.md` と、関係する種別の `index.md`
-2. 関係する Decision（過去の判断と理由）
+2. 関係する Spec（今、何ができるべきか）
+3. 関係する Decision（過去の判断と理由）
 
 ### type の標準（これ以外を使うときは理由を Decision に残す）
 
 | type | 置き場所 | 内容 |
 |---|---|---|
+| Spec | `.okf/specs/` | 今、何ができるべきか（使い方・入出力・業務の決まり） |
+| Architecture | `.okf/architecture/` | 今の構成・設計の説明 |
 | Proposal | `.okf/proposals/` | 施策の開始前に人間が承認する提案書 |
 | Decision | `.okf/decisions/` | 採用・不採用などの判断と理由 |
-| Experiment | `.okf/experiments/` | 実験の設定・結果・考察 |
-| Architecture | `.okf/architecture/` | 構成・設計・モデル構造の説明 |
 | Reference | `.okf/references/` | 外部資料・論文・仕様の参照メモ |
+
+### 今の状態と、経緯
+
+- **Spec と Architecture は、常に今の状態を書く。** 振る舞いや構成を変えたら、同じ変更の中で直す。経緯は書かず、Decision に残す。
+- Proposal と Decision は経緯の記録。足していき、置き換えた判断は `status: deprecated` にする。
+- 仕様は `.okf/specs/overview.md` から書く。読みにくくなったら、機能ごとに `.okf/specs/<機能>.md` に分ける。
 
 ### 書き方
 
@@ -118,4 +125,4 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 - 承認された Proposal の「範囲」に無いことは実装しない。「範囲外」に書いたことはしない。
 - 作業中に、範囲に入るか分からないことや、未決事項に関わる判断が出てきたら、推測で決めずに止まって人間に聞く。
 - 終える前に、「受け入れ基準」をすべて、書いた確かめ方で確かめる。
-- 勝手に既存ドキュメントを書き換えない。書き直しは提案して承認を得てから行う。
+- 勝手に既存ドキュメントを書き換えない。書き直しは提案して承認を得てから行う。承認された Proposal の範囲の変更に合わせて Spec と Architecture を直すのは、そのまま行う。

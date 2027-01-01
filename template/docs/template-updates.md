@@ -3,6 +3,16 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.9.0
+
+- 変わったこと: 知識ドキュメントを、今の状態を書くものと経緯を残すものに分けた。
+  - 今の仕様を書く `.okf/specs/`（`type: Spec`）を足した。作業の前に読み、振る舞いを変えたら直す。
+  - `.okf/experiments/` を外した。`type` の標準は Spec / Architecture / Proposal / Decision / Reference。
+- プロジェクト側ですること:
+  - `.okf/specs/overview.md` に、今の仕様を書く。
+  - `.okf/index.md`・`.okf/log.md`・`.okf/decisions/adopt-okf.md` が衝突したら、両方の内容を残す。
+  - Experiment を書いていたら、書いたファイルは残るが、テンプレートの `.okf/experiments/index.md` は消える（直していなければ）。使い続けるなら `index.md` を作り直して `.okf/index.md` からリンクし、標準でない `type` を使う理由を Decision に残す。
+
 ## v0.8.2
 
 - 変わったこと: Python の検査を強め、レビュー観点を見直した。

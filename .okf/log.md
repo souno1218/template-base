@@ -2,6 +2,11 @@
 
 ## 2027-01-01
 
+* **Creation**: [コードと知識ドキュメントを同期させる判断](decisions/doc-sync.md)を書き、[提案](proposals/decision-required.md)を承認済みにした。
+* **Update**: [Decision の必須化の提案](proposals/decision-required.md)を、コードと知識ドキュメントを同期させる提案に広げた（承認待ち）。
+* **Creation**: [知識ドキュメントの構造の判断](decisions/okf-structure.md)と[テンプレートの振る舞いの仕様](specs/overview.md)を書き、[提案](proposals/okf-structure.md)を承認済みにした。
+* **Creation**: [知識ドキュメントの構造を見直す提案](proposals/okf-structure.md)を書いた（承認待ち）。Decision の必須化の提案は、この構造が決まってから直す。
+* **Creation**: [Decision の必須化とフックの自動導入の提案](proposals/decision-required.md)を書いた（承認待ち）。
 * **Creation**: [Python の検査を強める判断](decisions/python-strictness.md)を書いた。
 
 ## 2026-12-07
