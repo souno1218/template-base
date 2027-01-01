@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Update**: [同期させる判断](decisions/doc-sync.md)に、フックをクラウドのセッションだけで入れることを足した。
 * **Creation**: [コードと知識ドキュメントを同期させる判断](decisions/doc-sync.md)を書き、[提案](proposals/decision-required.md)を承認済みにした。
 * **Update**: [Decision の必須化の提案](proposals/decision-required.md)を、コードと知識ドキュメントを同期させる提案に広げた（承認待ち）。
 * **Creation**: [知識ドキュメントの構造の判断](decisions/okf-structure.md)と[テンプレートの振る舞いの仕様](specs/overview.md)を書き、[提案](proposals/okf-structure.md)を承認済みにした。
