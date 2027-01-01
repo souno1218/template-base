@@ -95,6 +95,7 @@ _exclude:
     /src/main/java/**/todo
     /src/test/java/**/todo
     /tools/clean
+    /.okf/specs/todo.md
     {% endif %}
   - |
     {% if language == 'none' %}

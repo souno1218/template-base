@@ -1,0 +1,27 @@
+---
+type: Spec
+title: やること (お手本の機能)
+description: お手本の機能 todo の仕様。プロジェクトの機能ができたら、コードと一緒に消してよい。
+tags: [spec]
+generated: { by: "claude/claude-code", at: "2027-01-01T19:30:00Z" }
+x-code: ["src/main/java/{{ java_package.replace('.', '/') }}/todo/"]
+x-tests: ["src/test/java/{{ java_package.replace('.', '/') }}/todo/"]
+---
+
+# 何をするものか
+
+やることを足して、終わった状態にする。
+
+# 使い方と入出力
+
+- `AddTodo`: 題を受け取り、やることを保存して、識別子を返す。
+- `CompleteTodo`: 識別子を受け取り、そのやることを終わった状態にする。無ければ `TodoNotFoundException`。
+
+# 業務の決まり
+
+- 題は空にできず、100 文字まで。
+- 識別子は 1 以上。
+
+# 確かめ方
+
+`todo` のテスト（`AddTodoTest`・`CompleteTodoTest`・`TodoTest`・`InMemoryTodoRepositoryTest`）。

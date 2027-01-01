@@ -38,6 +38,13 @@ run = ["uv run --no-project python tools/quality/decision_record.py"]
 when_exists = ".okf"
 
 [[checks]]
+name = "doc-links"
+stage = "push"
+# 文書からコードとテストへのリンクと、コードを変えたときの文書の直し忘れ
+run = ["uv run --no-project --with pyyaml python tools/quality/doc_links.py"]
+when_exists = ".okf"
+
+[[checks]]
 name = "guard"
 stage = "push"
 # push する commit すべてについて、検査を弱める変更が無いか

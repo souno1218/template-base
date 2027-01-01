@@ -123,6 +123,13 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 - 検査の設定・規約・構成（`tools/quality/config.toml` の `decision_required_paths`）を変えた branch には、`.okf/decisions/` の Decision が要る。無いと push と CI で止まる（`tools/quality/decision_record.py`）。
 - 誤字の修正など、記録の要らない変更は、commit message に `No-Decision: <理由>` の行を書く。AI が書いてよいが、理由を Pull Request の説明にも書く。
 
+### コードへのリンク
+
+- Spec には `x-code`（対応するコード）と `x-tests`（確かめるテスト）を、Architecture には要るときに `x-code` を、リポジトリの根からのパスで frontmatter に書く。パッケージの直下の機能のディレクトリは、どれかの Spec の `x-code` に入れる。
+- `x-code` のコードを変えたら、その文書も直す。直す所が無ければ、commit message に `No-Doc-Update: <理由>` の行を書く（AI が書いてよいが、理由を Pull Request の説明にも書く）。
+- commit の理由になる Decision は、commit message の `Decision: <パス>` の行で指す。文書に commit のハッシュは書かない（`git log --grep <パス>` で辿る）。
+- これらは `tools/quality/doc_links.py` が push と CI で確かめる。
+
 ### 人間の承認
 
 - Proposal は人間の承認を得てから実行に移す。承認後に Decision を書く。

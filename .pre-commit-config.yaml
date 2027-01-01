@@ -58,3 +58,10 @@ repos:
         stages: [pre-push]
         pass_filenames: false
         always_run: true
+      - id: doc-links
+        name: 文書からのリンクと、直し忘れ
+        entry: uv run --no-project --with pyyaml python template/tools/quality/doc_links.py --root .
+        language: system
+        stages: [pre-push]
+        pass_filenames: false
+        always_run: true

@@ -2,6 +2,7 @@
 
 ## 2027-01-01
 
+* **Update**: [同期させる判断](decisions/doc-sync.md)に、リンクの実装で決めたことを足した。
 * **Update**: [同期させる判断](decisions/doc-sync.md)に、フックをクラウドのセッションだけで入れることを足した。
 * **Creation**: [コードと知識ドキュメントを同期させる判断](decisions/doc-sync.md)を書き、[提案](proposals/decision-required.md)を承認済みにした。
 * **Update**: [Decision の必須化の提案](proposals/decision-required.md)を、コードと知識ドキュメントを同期させる提案に広げた（承認待ち）。

@@ -3,6 +3,8 @@ type: Spec
 title: テンプレートの振る舞い
 description: テンプレートが、できるプロジェクトと既存のプロジェクトに対して守ること。使い方は README.md、構成と開発の決まりは AGENTS.md にある。
 tags: [spec, template]
+x-code: [template/, copier.yml, tools/template/]
+x-tests: [tools/template/tests/]
 generated: { by: "claude/claude-code", at: "2027-01-01T18:00:00Z" }
 ---
 
