@@ -25,7 +25,8 @@ jobs:
 {%- endif %}
       - uses: astral-sh/setup-uv@v5
 {%- if language == 'python' %}
-      - run: uv sync
+      # uv.lock が pyproject.toml と合っていなければ、書き直さずに止める
+      - run: uv sync --locked
 {%- endif %}
       # 検査はすべて tools/quality/check.py が回す (pre-commit・pre-push と同じもの)
       - run: uv run --no-project python tools/quality/check.py
