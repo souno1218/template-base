@@ -48,7 +48,9 @@ sources:
 
 {% if language == 'python' -%}
 - 検査: import-linter。契約は `pyproject.toml` の `[tool.importlinter]` にあり、push の前に `lint-imports` が動く（`tools/quality/profiles/python.toml`）。
+- ドメインの決まりが検査するのは、`src/{{ package_name }}/<機能>/domain/`（または `domain.py`）という名前と場所だけ。ほかの名前や場所に置いた業務のコードは、検査されない。
 - ドメインをパッケージの直下（`{{ package_name }}/domain/`）に置くなら、`source_modules` に `{{ package_name }}.domain` を入れた契約を足す（既定の契約は `{{ package_name }}.<機能>.domain` だけを見る）。
+- ドメインは Pydantic に依存しない。外から入るデータは `<機能>/adapters` で検証し（Pydantic を使ってよい）、`dataclass` などに詰め替えてドメインに渡す。
 - 契約を足すのは自由。契約を変える・消すには、commit message に `Quality-Ack` が要る。
 {%- elif language == 'java' -%}
 - 検査: ArchUnit。規則は `src/test/java/{{ java_package.replace('.', '/') }}/ArchitectureTest.java` にあり、テストとして push の前に動く。

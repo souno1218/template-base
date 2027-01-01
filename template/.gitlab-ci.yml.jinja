@@ -24,7 +24,8 @@ check:
     - pip install uv
 {%- endif %}
 {%- if language == 'python' %}
-    - uv sync
+    # uv.lock が pyproject.toml と合っていなければ、書き直さずに止める
+    - uv sync --locked
 {%- endif %}
     - git fetch origin main
   script:

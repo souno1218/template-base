@@ -18,7 +18,7 @@ dev = [
     "pytest>=8.0",
     "pytest-cov>=7.1.0",
     "pyyaml>=6.0.2",
-    "ruff>=0.6",
+    "ruff>=0.8",
     "ty>=0.0.107",
 ]
 
@@ -50,6 +50,9 @@ select = [
     "ERA",  # コメントアウトしたコード
     "PT",   # pytest の書き方
     "PGH",  # コードを指定しない noqa / type: ignore
+    "ANN",  # 型ヒントの書き忘れ (書いていないと、型検査が素通りする)
+    "BLE",  # except Exception などで、まとめて捕まえる
+    "PTH",  # os.path ではなく pathlib を使う
 ]
 # 日本語の全角文字（括弧・句読点）を docstring やコメントに書くため無効にする
 ignore = ["RUF001", "RUF002", "RUF003"]
@@ -66,6 +69,10 @@ python-version = "3.12"
 
 [tool.ty.src]
 include = ["src", "tests", "tools/quality"]
+
+[tool.ty.rules]
+# if の中でしか代入していない変数を、外で使う
+possibly-unresolved-reference = "error"
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -98,6 +105,12 @@ forbidden_modules = [
     "sqlite3", "socket", "http", "urllib", "subprocess",
     "requests", "httpx", "sqlalchemy", "django", "flask", "fastapi",
 ]
+
+[[tool.importlinter.contracts]]
+name = "ドメイン (<機能>/domain) は、Pydantic に依存しない"
+type = "forbidden"
+source_modules = ["{{ package_name }}.**.domain"]
+forbidden_modules = ["pydantic", "pydantic_settings"]
 
 # ミューテーションテスト (mutmut)。tools/quality/mutation.py が、変えた行の変異だけを数える。
 # 変えるには Quality-Ack が要る (tools/quality/guard.py が止める)。

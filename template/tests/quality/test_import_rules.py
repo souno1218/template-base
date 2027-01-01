@@ -36,6 +36,11 @@ DOMAIN_USES_ADAPTERS = {
     "qualitysample/domain/__init__.py": "from {pkg}.qualitysample.adapters import x\n",
 }
 
+DOMAIN_USES_PYDANTIC = {
+    "qualitysample/__init__.py": "",
+    "qualitysample/domain/__init__.py": "import pydantic\n",
+}
+
 
 def lint_with(tmp_path: Path, samples: dict[str, str]) -> subprocess.CompletedProcess[str]:
     src = tmp_path / "src"
@@ -67,6 +72,7 @@ def test_contracts_pass_without_samples(tmp_path: Path) -> None:
         (CYCLE, "循環しない"),
         (DOMAIN_USES_IO, "IO・フレームワーク・adapters に依存しない"),
         (DOMAIN_USES_ADAPTERS, "IO・フレームワーク・adapters に依存しない"),
+        (DOMAIN_USES_PYDANTIC, "Pydantic に依存しない"),
     ],
 )
 def test_contract_detects_violation(tmp_path: Path, samples: dict[str, str], contract: str) -> None:

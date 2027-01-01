@@ -1,5 +1,9 @@
 # 知識ベースの履歴
 
+## 2027-01-01
+
+* **Creation**: [Python の検査を強める判断](decisions/python-strictness.md)を書いた。
+
 ## 2026-12-07
 
 * **Creation**: [会社の環境の制約](references/company-environment.md)を書いた。

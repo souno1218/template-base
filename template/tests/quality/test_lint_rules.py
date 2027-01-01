@@ -17,6 +17,9 @@ TOO_COMPLEX = "def f(x):\n" + "".join(f"    if x == {i}:\n        x += 1\n" for 
 
 SAMPLES = {
     "N802": "def BadName():\n    return 1\n",
+    "ANN001": "def f(x) -> None:\n    print(x)\n",
+    "BLE001": "try:\n    print()\nexcept Exception:\n    pass\n",
+    "PTH118": 'import os\n\nx = os.path.join("a", "b")\n',
     "ARG001": "def f(unused):\n    return 1\n",
     "ERA001": "x = 1\n# x = compute(x, 2)\n",
     "C901": TOO_COMPLEX + "    return x\n",

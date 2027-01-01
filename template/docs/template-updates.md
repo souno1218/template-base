@@ -3,6 +3,21 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.8.2
+
+- 変わったこと: Python の検査を強め、レビュー観点を見直した。
+  - `domain` が Pydantic に依存しないことを検査する、import-linter の契約を足した。検査される配置（`<パッケージ>/<機能>/domain`）を、`.okf/architecture/dependencies.md` と `AGENTS.md` に書いた。
+  - CI の `uv sync` を `uv sync --locked` にした。`uv.lock` が無いか、`pyproject.toml` と合っていないと、CI が止まる。
+  - ruff のルールに `ANN`（型ヒントの書き忘れ）・`BLE`（`except Exception` などで、まとめて捕まえる）・`PTH`（`os.path` ではなく `pathlib` を使う）を足した。
+  - ty の `possibly-unresolved-reference`（`if` の中でしか代入していない変数を、外で使う）を error にした。
+  - レビュー観点に、外から入るデータを入口で検証しているかを足した。ruff で見つかるようになった項目は外した。
+- プロジェクト側ですること:
+  - `pyproject.toml` が衝突したら、`select` に `ANN`・`BLE`・`PTH` を残し、`ruff` の下限を `>=0.8` にする（古い版は `self` の型ヒントまで求める）。
+  - 検査を回し（`uv run --no-project python tools/quality/check.py`）、新しく出る違反を直す。型ヒントのない関数が多いと、直す所も多い。
+  - 外からのデータを確かめずに `dataclass` などに詰めている所があれば直す。
+  - Python: `domain` で Pydantic を使っていたら、検証を `adapters` に移し、`domain` には `dataclass` などで渡す。
+  - Python: `uv lock` を実行し、`uv.lock` を commit する。
+
 ## v0.8.1
 
 - 変わったこと: Windows で、作ったプロジェクトの検査が通るようにした。テンプレートの CI に、Windows で Python（依存は下限の版）・Java・言語なしのプロジェクトを作って検査する job を足し、そこで見つかった所を直した。

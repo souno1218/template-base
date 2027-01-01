@@ -10,6 +10,7 @@ force-exclude = true
 select = [
     "E", "F", "W", "I", "UP", "B", "SIM", "RUF",
     "N", "C90", "PL", "RET", "PIE", "ARG", "ERA", "PT", "PGH",
+    "ANN", "BLE", "PTH",
 ]
 # 日本語の全角文字（括弧・句読点）を docstring やコメントに書くため無効にする
 ignore = ["RUF001", "RUF002", "RUF003"]

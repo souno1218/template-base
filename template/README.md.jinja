@@ -11,6 +11,8 @@ uv が要る。
 uv sync
 uv run pre-commit install   # commit・commit message・push の 3 つのフックが入る
 ```
+
+`uv.lock` は commit する。依存を変えたら `uv lock` で作り直して、一緒に commit する（CI は、`pyproject.toml` と合っていないと止まる）。
 {%- elif language == 'java' -%}
 Java 21 と uv が要る。Gradle はラッパーが取ってくるので、入れなくてよい。
 
