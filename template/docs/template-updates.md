@@ -11,7 +11,7 @@
 - プロジェクト側ですること:
   - `.okf/specs/overview.md` に、今の仕様を書く。
   - `.okf/index.md`・`.okf/log.md`・`.okf/decisions/adopt-okf.md` が衝突したら、両方の内容を残す。
-  - Experiment を書いていたら、`.okf/experiments/` は残してよい。`.okf/experiments/index.md` と `.okf/index.md` のリンクを確かめ、標準でない `type` を使う理由を Decision に残す。
+  - Experiment を書いていたら、書いたファイルは残るが、テンプレートの `.okf/experiments/index.md` は消える（直していなければ）。使い続けるなら `index.md` を作り直して `.okf/index.md` からリンクし、標準でない `type` を使う理由を Decision に残す。
 
 ## v0.8.2
 
