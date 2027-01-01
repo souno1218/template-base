@@ -106,6 +106,12 @@ forbidden_modules = [
     "requests", "httpx", "sqlalchemy", "django", "flask", "fastapi",
 ]
 
+[[tool.importlinter.contracts]]
+name = "ドメイン (<機能>/domain) は、Pydantic に依存しない"
+type = "forbidden"
+source_modules = ["{{ package_name }}.**.domain"]
+forbidden_modules = ["pydantic", "pydantic_settings"]
+
 # ミューテーションテスト (mutmut)。tools/quality/mutation.py が、変えた行の変異だけを数える。
 # 変えるには Quality-Ack が要る (tools/quality/guard.py が止める)。
 [tool.mutmut]
