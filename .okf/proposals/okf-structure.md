@@ -3,7 +3,7 @@ type: Proposal
 title: 知識ドキュメントを、今の状態と経緯に分け、用途ごとに足せる構造にする
 description: できるプロジェクトの .okf に今の仕様を書く specs/ を足し、研究向けの experiments/ を外して、共通の土台に用途ごとの置き場を足せる構造にする提案。
 tags: [okf, process, ai]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2027-01-01T17:50:00Z" }
 ---
 
@@ -60,4 +60,4 @@ generated: { by: "claude/claude-code", at: "2027-01-01T17:50:00Z" }
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2027-01-01 に人間が承認した。判断は [Decision](../decisions/okf-structure.md) に書いた。

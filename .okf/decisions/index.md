@@ -5,3 +5,4 @@
 * [施策の範囲を Proposal に書かせる](task-scope.md) - 範囲・範囲外・受け入れ基準・未決事項の節と、雛形の見出しから要る節を読む検査を足す判断。
 * [会社の環境で検査が同じように効くようにする](company-environment.md) - 重複の検査の置き換え、Windows の mutmut、Python のお手本、Windows の CI を決めた判断。
 * [Python の検査を強め、外から入るデータと domain の決まりをはっきりさせる](python-strictness.md) - ruff・ty・CI の強化と、検証は adapters で行い domain は Pydantic に依存しないという判断。
+* [知識ドキュメントを、今の状態と経緯に分け、用途ごとに足せる構造にする](okf-structure.md) - specs/ を足して experiments/ を外すという判断。

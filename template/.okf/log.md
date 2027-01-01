@@ -1,5 +1,9 @@
 # 知識ベースの履歴
 
+## 2027-01-01
+
+* **Creation**: [全体の仕様](specs/overview.md)の雛形を置き、`type` の標準を Spec / Architecture / Proposal / Decision / Reference にした（テンプレートの既定）。
+
 ## 2026-12-04
 
 * **Update**: [依存の向き](architecture/dependencies.md)に、クリーンアーキテクチャの層の節を足した（Java で `architecture: clean` を選んだとき）。
