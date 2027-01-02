@@ -8,7 +8,7 @@
 - 変わったこと: コードと文書の食い違いを、レビューで見るようにした。
   - 共通のレビュー観点に、対応する Spec・Architecture との食い違いを足した。
   - レビュー依頼文（`review_prompt.py`）に、変更したファイルを `x-code` で指す文書を入れる。
-- プロジェクト側ですること: `review_prompt.py` は `uv run --no-project --with pyyaml python tools/quality/review_prompt.py` で動かす（`--with pyyaml` が無いと、対応する文書が入らない）。
+- プロジェクト側ですること: `review_prompt.py` は `uv run --no-project --with pyyaml python tools/quality/review_prompt.py` で動かす（`--with pyyaml` が無いと、対応する文書が入らない）。Python では、`pyproject.toml` の `ruff` の下限を `>=0.12` にする（古い版は、道具の抑制コメントを不要と判定する）。
 
 ## v0.11.0
 
