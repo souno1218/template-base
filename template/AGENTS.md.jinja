@@ -81,7 +81,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 
 - **Claude Code・Codex**: このファイル（AGENTS.md）を読む。
 - **GitHub Copilot**: `.github/copilot-instructions.md` と `.github/instructions/*.instructions.md` を読む。これらは `tools/quality/sync_instructions.py` が AGENTS.md とレビュー観点から生成するので、直接編集しない。
-- **チャット型の AI（M365 Copilot など）**: リポジトリを読めないので、`uv run --no-project python tools/quality/review_prompt.py` が書き出す `review.md` を渡してレビューを頼む。設計の相談には `--docs-only` で前提だけを書き出して渡す。
+- **チャット型の AI（M365 Copilot など）**: リポジトリを読めないので、`uv run --no-project --with pyyaml python tools/quality/review_prompt.py` が書き出す `review.md` を渡してレビューを頼む。設計の相談には `--docs-only` で前提だけを書き出して渡す。
 
 ## 知識ドキュメントは OKF で書く
 

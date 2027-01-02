@@ -4,13 +4,16 @@
     1. 依頼と返答の形式
     2. レビュー観点 (共通と、変更したファイルの言語のもの)
     3. 用語集とモジュールの地図 (config.toml の context_docs のうち、あるもの)
-    4. 差分 (比べる branch から作業中の内容まで)
+    4. 変更したファイルを x-code で指す Spec と Architecture
+    5. 差分 (比べる branch から作業中の内容まで)
 
-使い方:
-    uv run --no-project python tools/quality/review_prompt.py              # review.md を書く
-    uv run --no-project python tools/quality/review_prompt.py --staged     # stage した差分だけ
-    uv run --no-project python tools/quality/review_prompt.py --docs-only  # 差分なし (設計の相談)
-    uv run --no-project python tools/quality/review_prompt.py --out -      # 標準出力に出す
+使い方 (引数を、次のコマンドのあとに足す):
+    uv run --no-project --with pyyaml python tools/quality/review_prompt.py
+
+    (なし)        review.md を書く
+    --staged      stage した差分だけ
+    --docs-only   差分なし (設計の相談)
+    --out -       標準出力に出す
 
 差分が --max-chars より長いときは、ファイルごとに分けて review-1.md、review-2.md … を書く。
 """
@@ -34,6 +37,7 @@ REQUEST = """\
   | 観点 | ファイル:行 | 問題 | 直し方 |
 - 問題の無い観点は「問題なし」と書いてください。
 - 差分から確かめられないことを、推測で問題にしないでください。
+- 「対応する文書」があれば、差分の振る舞いや構成と食い違っていないかを確かめてください。
 - 「用語集とモジュールの地図」があれば、それと食い違う名前や、
   既にある部品の作り直しを指摘してください。
 - lint・型・テスト・カバレッジ・重複は機械で検査済みです。それ以外の観点に集中してください。
@@ -112,6 +116,28 @@ def context_sections(config: dict[str, object], *, with_agents: bool) -> list[st
     return [section("前提", ROOT / name) for name in names if (ROOT / name).exists()]
 
 
+def linked_sections(changed: list[str], skip: list[str]) -> list[str]:
+    """変更したファイルを x-code で指す Spec と Architecture。skip の文書は入れない。"""
+    if not (ROOT / ".okf").is_dir():
+        return []
+    try:
+        # pyyaml が要るので、ここで読み込む (無くても、依頼文のほかの部分は作れる)
+        from doc_links import covers, load_documents  # noqa: PLC0415 -- pyyaml が無いと失敗するため
+    except ImportError:
+        print(
+            "[review-prompt] pyyaml が無いので、対応する文書を入れない"
+            " (`uv run --no-project --with pyyaml` で動かす)",
+            file=sys.stderr,
+        )
+        return []
+    return [
+        section("対応する文書", ROOT / document.path)
+        for document in load_documents(ROOT)
+        if document.path not in skip
+        and any(covers(link, path) for link in document.code for path in changed)
+    ]
+
+
 def split_chunks(diffs: list[tuple[str, str]], max_chars: int) -> list[str]:
     chunks, current = [], ""
     for _, text in diffs:
@@ -146,6 +172,9 @@ def build_documents(args: argparse.Namespace) -> list[str]:
         section("レビュー観点", path) for path in review_docs(profiles, [p for p, _ in diffs])
     ]
     header += context_sections(config, with_agents=False)
+    raw = config.get("context_docs", [])
+    context = [str(name) for name in raw] if isinstance(raw, list) else []
+    header += linked_sections([path for path, _ in diffs], context)
     chunks = split_chunks(diffs, args.max_chars)
     documents = []
     for index, chunk in enumerate(chunks, start=1):
