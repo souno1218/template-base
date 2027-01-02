@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+* **Creation**: [AI が少ない読み込みで質問に答えられるようにする提案](proposals/question-answering.md)を書いた（承認待ち）。
 * **Update**: [同期させる判断](decisions/doc-sync.md)に、食い違いのレビューの実装で決めたことを足した。
 
 ## 2027-01-01
