@@ -3,6 +3,14 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.13.0
+
+- 変わったこと: AI が 1 回の読み込みで、質問の答えがある文書を選べるようにした。
+  - `.okf/index.md` に、全部の文書の一覧（説明と対応するコード）を自動で作る道具（`tools/quality/doc_index.py`）を足した。一覧が古いと commit のときに止まる。
+  - `AGENTS.md` に、質問への答え方を足した。
+  - `review_prompt.py --docs-only` の出力に、`.okf/index.md` を入れる。
+- プロジェクト側ですること: `.okf/index.md` の衝突を直したあと、`uv run --no-project --with pyyaml python tools/quality/doc_index.py --write` を 1 回実行して commit する。
+
 ## v0.12.0
 
 - 変わったこと: コードと文書の食い違いを、レビューで見るようにした。

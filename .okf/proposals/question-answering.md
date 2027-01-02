@@ -3,7 +3,7 @@ type: Proposal
 title: ディレクトリを渡した AI が、少ない読み込みで質問に答えられるようにする
 description: 文書の索引の自動生成、質問への答え方の規約、書く場所と理由へのリンクを足し、想定した質問に少ないファイルの読み込みで正しく答えられたら終わりとする提案。
 tags: [okf, process, ai]
-status: draft
+status: stable
 generated: { by: "claude/claude-code", at: "2027-01-02T04:00:00Z" }
 ---
 
@@ -87,4 +87,4 @@ generated: { by: "claude/claude-code", at: "2027-01-02T04:00:00Z" }
 
 # 承認
 
-承認待ち。承認後は status を stable にし、判断を Decision に書く。
+2027-01-02 に人間が、未決事項を案のとおりで承認した。判断は [Decision](../decisions/question-answering.md) に書いた。

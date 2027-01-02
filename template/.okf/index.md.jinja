@@ -1,0 +1,39 @@
+---
+okf_version: "0.3"
+title: プロジェクト知識ベース
+description: このプロジェクトの今の仕様と設計、施策の提案と判断、参照資料。仕様や経緯を調べるとき、作業を始める前に読む。
+---
+
+# プロジェクト知識ベース
+
+* [Spec](specs/index.md) - 今、何ができるべきか（常に最新に書き直す）
+* [Architecture](architecture/index.md) - 今、どういう作りか（常に最新に書き直す）
+* [Proposal](proposals/index.md) - 施策の開始前に人間が承認する提案書
+* [Decision](decisions/index.md) - 採用・不採用などの判断とその理由
+* [Reference](references/index.md) - 外部資料・論文・仕様などの参照メモ
+
+<!-- doc-index:start (tools/quality/doc_index.py が作る。手で直さない) -->
+
+## 文書の一覧
+
+### Spec
+
+* [全体の仕様](specs/overview.md) - このプロジェクトが何をするものか、使い方と入出力、業務の決まり、確かめ方。作業を始める前に読み、振る舞いを変えたら直す。
+{%- if architecture == 'clean' %}
+* [やること (お手本の機能)](specs/todo.md) - お手本の機能 todo の仕様。プロジェクトの機能ができたら、コードと一緒に消してよい。 コード: `src/main/java/{{ java_package.replace('.', '/') }}/todo/`
+{%- endif %}
+
+### Architecture
+
+* [依存の向き](architecture/dependencies.md) - このプロジェクトのモジュールの分け方と、許す依存の向き。機械の検査の設定は、この宣言に合わせる。
+* [モジュールの地図](architecture/module-map.md) - どこに何があるかの一覧。新しい関数やクラスを書く前に、同じ働きのものが既にないかを、ここと検索で確かめる。
+
+### Decision
+
+* [OKF を知識ドキュメントの標準にする](decisions/adopt-okf.md) - 知識ドキュメントを Open Knowledge Format v0.3 のバンドルとして .okf/ に置く判断。
+
+### Reference
+
+* [用語集](references/glossary.md) - このプロジェクトのドメインの用語と、名前の付け方の決まり。名前を付けるとき・レビューのときに読む。
+
+<!-- doc-index:end -->
