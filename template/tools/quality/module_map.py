@@ -1,7 +1,8 @@
 """モジュールの地図 (.okf/architecture/module-map.md) が、コードと食い違っていないかを確かめる。
 
 地図の表の 1 列目に `場所` の形で書いたパスを、コードと比べる。次のどちらかがあれば失敗する。
-    - パッケージか、その直下の機能のディレクトリが、地図に無い (足したのに地図を直していない)
+    - パッケージか、その直下の機能のディレクトリやソースのファイルが、地図に無い
+      (足したのに地図を直していない)
     - 地図に書いた場所が無い (消した・名前を変えたのに地図を直していない)
 
 パッケージは、src/main/java・src/main/kotlin・src のうち最初にあるものから、
@@ -24,6 +25,9 @@ SOURCE_BASES = ("src/main/java", "src/main/kotlin", "src")
 # パッケージの一部でない、道具が作るディレクトリ
 IGNORED = re.compile(r"^(\..*|__pycache__|.*\.egg-info)$")
 CODE_SPAN = re.compile(r"`([^`]+)`")
+SOURCE_SUFFIXES = {".py", ".java", ".kt"}
+# パッケージの宣言だけのファイル。地図に書かなくてよい
+PACKAGE_FILES = {"__init__.py", "package-info.java"}
 
 
 def entries(directory: Path) -> list[Path]:
@@ -41,12 +45,22 @@ def package_root(root: Path) -> Path | None:
 
 
 def required_places(root: Path) -> list[str]:
-    """地図に書くべき場所: パッケージと、その直下の機能のディレクトリ。"""
+    """地図に書くべき場所: パッケージと、その直下の機能のディレクトリとソースのファイル。
+
+    ディレクトリは、末尾に / を付けて返す。
+    """
     package = package_root(root)
     if package is None:
         return []
-    features = [p for p in entries(package) if p.is_dir()]
-    return [p.relative_to(root).as_posix() for p in [package, *features]]
+    children = entries(package)
+    features = [p for p in children if p.is_dir()]
+    files = [
+        p
+        for p in children
+        if p.is_file() and p.suffix in SOURCE_SUFFIXES and p.name not in PACKAGE_FILES
+    ]
+    directories = [f"{p.relative_to(root).as_posix()}/" for p in [package, *features]]
+    return [*directories, *(p.relative_to(root).as_posix() for p in files)]
 
 
 def mapped_places(text: str) -> list[str]:
@@ -65,7 +79,7 @@ def problems(root: Path) -> list[str]:
     if not map_path.is_file():
         return [f"地図 ({MAP.as_posix()}) が無い"] if required else []
     mapped = mapped_places(map_path.read_text(encoding="utf-8"))
-    missing = [f"地図に無い: {place}/" for place in required if place not in mapped]
+    missing = [f"地図に無い: {place}" for place in required if place.rstrip("/") not in mapped]
     stale = [f"地図にあるが、無い: {place}" for place in mapped if not (root / place).exists()]
     return missing + stale
 
@@ -77,7 +91,7 @@ def main() -> int:
     if found:
         print(
             f"[module-map] {MAP.as_posix()} の表を、コードに合わせて直す"
-            " (機能を足す・消す・名前を変えたときは、地図も一緒に直す)",
+            " (機能やファイルを足す・消す・名前を変えたときは、地図も一緒に直す)",
             file=sys.stderr,
         )
         return 1

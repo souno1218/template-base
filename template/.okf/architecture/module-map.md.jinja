@@ -10,7 +10,7 @@ generated: { by: "claude/claude-code", at: "2026-12-04T10:00:00Z" }
 
 コードのどこに何があるかの一覧。新しい関数やクラスを書く前に、この表と検索で、同じ働きのものが既にないかを確かめる。
 
-- 「場所」には、パッケージと、その直下の機能のディレクトリを、すべて `` `パス/` `` の形で書く。機能を足す・消す・名前を変えたら、この表も一緒に直す。食い違うと、commit のときに `tools/quality/module_map.py` が止める。
+- 「場所」には、パッケージと、その直下の機能のディレクトリ (`` `パス/` ``) とソースのファイル (`` `パス` ``) を、すべて書く。機能やファイルを足す・消す・名前を変えたら、この表も一緒に直す。食い違うと、commit のときに `tools/quality/module_map.py` が止める。
 - 「使い回す部品」には、ほかの機能からも使ってよい関数やクラスを書く。ここに無いものを使い回したくなったら、ここに足すか、置き場所を見直す。
 - 機能のあいだで許す依存の向きは、[依存の向き](dependencies.md)にある。
 
@@ -20,9 +20,11 @@ generated: { by: "claude/claude-code", at: "2026-12-04T10:00:00Z" }
 |---|---|---|
 {%- if language == 'python' %}
 | `src/{{ package_name }}/` | パッケージ。機能はこの直下のディレクトリに分ける | なし |
+| `src/{{ package_name }}/allocation.py` | お手本のコード。プロジェクトの機能ができたら消してよい | なし |
 | `tests/` | テスト。`tests/quality/` は、検査の設定そのもののテスト | なし |
 {%- elif language == 'java' %}
 | `src/main/java/{{ java_package.replace('.', '/') }}/` | パッケージ。機能はこの直下のパッケージに分ける | なし |
+| `src/main/java/{{ java_package.replace('.', '/') }}/App.java` | プログラムの入口 | なし |
 | `src/test/java/{{ java_package.replace('.', '/') }}/` | テスト。`ArchitectureTest` は依存の向きの検査 | なし |
 {%- if architecture == 'clean' %}
 | `src/main/java/{{ java_package.replace('.', '/') }}/todo/` | お手本の機能（やること）。新しい機能は、この形（domain・usecase・adapters）で作る。プロジェクトの機能ができたら消してよい | なし |

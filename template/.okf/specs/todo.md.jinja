@@ -22,6 +22,19 @@ x-tests: ["src/test/java/{{ java_package.replace('.', '/') }}/todo/"]
 - 題は空にできず、100 文字まで。
 - 識別子は 1 以上。
 
+# 設定
+
+なし。
+
+# 失敗したとき
+
+- 無い識別子を `CompleteTodo` に渡すと、`TodoNotFoundException`。
+- 空の題や 100 文字を超える題は、例外になる。
+
+# 制約と未対応
+
+保存先はメモリの中だけで、プログラムを終えると消える。
+
 # 確かめ方
 
 `todo` のテスト（`AddTodoTest`・`CompleteTodoTest`・`TodoTest`・`InMemoryTodoRepositoryTest`）。

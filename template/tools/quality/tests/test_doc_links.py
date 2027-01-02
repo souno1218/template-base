@@ -108,3 +108,32 @@ def test_decision_line_must_point_to_a_file(repo: Path) -> None:
     result = run(repo)
     assert result.returncode == 1
     assert "missing.md" in result.stderr
+
+
+def test_linked_spec_needs_every_heading(repo: Path) -> None:
+    write(repo, {".okf/specs/order.md": spec(body="書いた。\n\n# 設定\n\n<説明>")})
+    result = run(repo)
+    assert result.returncode == 1
+    assert "「設定」が空" in result.stderr
+    write(repo, {".okf/specs/order.md": spec(body="書いた。\n\n# 設定\n\nなし")})
+    assert run(repo).returncode == 0
+
+
+def test_decision_link_must_exist(repo: Path) -> None:
+    linked = spec().replace("---\n\n", "x-decisions: [.okf/decisions/a.md]\n---\n\n")
+    write(repo, {".okf/specs/order.md": linked})
+    assert "リンク先が無い" in run(repo).stderr
+    write(repo, {".okf/decisions/a.md": "---\ntype: Decision\n---\n"})
+    assert run(repo).returncode == 0
+
+
+def test_new_decision_must_be_linked_from_changed_spec(repo: Path) -> None:
+    decision = {".okf/decisions/a.md": "---\ntype: Decision\n---\n"}
+    changed = {f"{FEATURE}/a.py": "a = 2\n", ".okf/specs/order.md": spec(body="変えた。")}
+    commit(repo, {**changed, **decision})
+    result = run(repo)
+    assert result.returncode == 1
+    assert "x-decisions" in result.stderr
+    linked = spec(body="変えた。").replace("---\n\n", "x-decisions: [.okf/decisions/a.md]\n---\n\n")
+    commit(repo, {".okf/specs/order.md": linked})
+    assert run(repo).returncode == 0
