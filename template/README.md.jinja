@@ -45,7 +45,7 @@ uvx pre-commit install
 uv run --no-project python tools/quality/check.py              # 検査 (push まで)
 uv run --no-project python tools/quality/check.py --fix        # 整形などを直してから検査する
 uv run --no-project python tools/quality/check.py --list       # 有効な検査の一覧
-uv run --no-project python tools/quality/review_prompt.py      # チャット型の AI に渡すレビュー依頼文 (review.md)
+uv run --no-project --with pyyaml python tools/quality/review_prompt.py      # チャット型の AI に渡すレビュー依頼文 (review.md)
 {%- if language == 'java' %}
 ./gradlew spotlessApply                                        # 整形だけ
 {%- endif %}

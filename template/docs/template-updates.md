@@ -3,6 +3,13 @@
 テンプレート（template-base）の版ごとに、何が変わり、プロジェクト側で何をすればよいかを書く。新しい版が上。
 `copier update` のあとは、取り込んだ版までの節を読み、衝突（`<<<<<<<` の印）と新しいルールの違反を直してから commit する。
 
+## v0.12.0
+
+- 変わったこと: コードと文書の食い違いを、レビューで見るようにした。
+  - 共通のレビュー観点に、対応する Spec・Architecture との食い違いを足した。
+  - レビュー依頼文（`review_prompt.py`）に、変更したファイルを `x-code` で指す文書を入れる。
+- プロジェクト側ですること: `review_prompt.py` は `uv run --no-project --with pyyaml python tools/quality/review_prompt.py` で動かす（`--with pyyaml` が無いと、対応する文書が入らない）。
+
 ## v0.11.0
 
 - 変わったこと: 知識ドキュメントとコードのリンクを、push と CI で確かめる（`tools/quality/doc_links.py`）。
