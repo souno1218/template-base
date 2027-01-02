@@ -20,6 +20,11 @@ generated: { by: "claude/claude-code", at: "2027-01-02T04:30:00Z" }
 - 雛形の `index.md` は、構成で一覧が変わるので `index.md.jinja` にした。
 - `index.md.jinja` にしたので、描画前の `template/.okf` の検証を、このリポジトリのフックと CI から外した。描画前だと最上位の `index.md` が無いという警告で止まる。作ったプロジェクトの検査が、描画したあとの `.okf` を同じ検証にかける。2027-01-02 に人間が承認した。
 
+段階 2 の実装で、次のようにした。
+
+- `x-decisions` に入れる検査は、その branch で `x-code` のコードを変えた文書のすべてに、足した Decision を求める。`No-Doc-Update:` の行では飛ばせない。
+- 地図に載せる単独のファイルは、`.py`・`.java`・`.kt` で、`__init__.py` と `package-info.java` は除く。
+
 # 理由
 
 業務では、ディレクトリを丸ごと AI に渡して質問する。手で保つ索引は直し忘れるので、frontmatter から作り、古ければ検査で止める。

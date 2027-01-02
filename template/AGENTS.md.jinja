@@ -11,7 +11,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 3. 答えには、根拠にした文書やファイルのパスを書く。
 4. 記録が無いことは「記録が無い」と答える。推測するときは、推測と分かるように書く。
 
-「なぜこうしたか」は Decision と Proposal を、「いつ何が変わったか」は `git log` を見る。
+「なぜこうしたか」は、文書の `x-decisions` の Decision と、その Proposal を、「いつ何が変わったか」は `git log` を見る。
 
 ## 開発環境
 
@@ -52,7 +52,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
   `[mutation] <ファイル>:<行> 生き残った` は、コードを変えてもテストが落ちなかった箇所を指す。その変異を見つけるテストを足す。変えても結果が変わらない書き方なら、コードのほうを直す。
 {%- endif %}
 - コードを書く前に、レビュー観点（`docs/rules/review/common.md` と、言語のもの）を読み、それに沿って書く。
-- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを、モジュールの地図（`.okf/architecture/module-map.md`）と検索で確かめる。機能のディレクトリを足す・消す・名前を変えたら、地図も直す（食い違うと commit のときに止まる）。
+- 新しい関数やクラスを書く前に、同じ働きのものが既にないかを、モジュールの地図（`.okf/architecture/module-map.md`）と検索で確かめる。パッケージの直下の機能のディレクトリやファイルを足す・消す・名前を変えたら、地図も直す（食い違うと commit のときに止まる）。
 - 名前は用語集（`.okf/references/glossary.md`）に従う。新しいドメインの用語は、コードを書く前に用語集に足す。
 - 依存の向き（モジュールの分け方と、許す依存の向き）は `.okf/architecture/dependencies.md` に宣言し、
 {%- if language == 'python' %} `pyproject.toml` の `[tool.importlinter]` で検査する。
@@ -138,6 +138,8 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 ### コードへのリンク
 
 - Spec には `x-code`（対応するコード）と `x-tests`（確かめるテスト）を、Architecture には要るときに `x-code` を、リポジトリの根からのパスで frontmatter に書く。パッケージの直下の機能のディレクトリは、どれかの Spec の `x-code` に入れる。
+- `x-code` を書いた Spec は、すべての見出しを埋める。書くことが無ければ「なし」と書く。
+- 理由の Decision は、Spec と Architecture の frontmatter の `x-decisions` に、リポジトリの根からのパスで書く。同じ branch で Decision を足して `x-code` のコードも変えたら、その文書の `x-decisions` に入れる。
 - `x-code` のコードを変えたら、その文書も直す。直す所が無ければ、commit message に `No-Doc-Update: <理由>` の行を書く（AI が書いてよいが、理由を Pull Request の説明にも書く）。
 - commit の理由になる Decision は、commit message の `Decision: <パス>` の行で指す。文書に commit のハッシュは書かない（`git log --grep <パス>` で辿る）。
 - これらは `tools/quality/doc_links.py` が push と CI で確かめる。

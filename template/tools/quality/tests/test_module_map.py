@@ -92,3 +92,12 @@ def test_missing_map_fails_only_when_there_is_code(repo: Path) -> None:
 def test_placeholder_rows_are_ignored(repo: Path) -> None:
     write(repo, MAP, "| 場所 | 役割 |\n|---|---|\n| <場所> | <役割> |\n")
     assert check(repo).returncode == 0
+
+
+def test_source_file_below_package_must_be_mapped(repo: Path) -> None:
+    write(repo, "src/app/__init__.py")
+    write(repo, "src/app/report.py")
+    write_map(repo, "src/app/")
+    assert "地図に無い: src/app/report.py" in check(repo).stderr
+    write_map(repo, "src/app/", "src/app/report.py")
+    assert check(repo).returncode == 0

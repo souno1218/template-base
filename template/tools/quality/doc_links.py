@@ -1,16 +1,19 @@
 """知識ドキュメントとコードのリンクを確かめる。
 
 Spec と Architecture の frontmatter の `x-code` (対応するコード) と `x-tests`
-(確かめるテスト) に、リポジトリの根からのパスを書く。次のどれかがあれば失敗する。
+(確かめるテスト)、`x-decisions` (理由の Decision) に、リポジトリの根からのパスを書く。
+次のどれかがあれば失敗する。
 
     - 雛形のままでない Spec に、x-code か x-tests が無い
+    - x-code を書いた Spec に、空か雛形のままの見出しがある
     - リンク先のパスが無い
     - パッケージの直下の機能のディレクトリが、どの Spec の x-code にも入っていない
     - x-code の指すコードを変えたのに、その文書を変えていない
       (直す所が無ければ、commit message に `No-Doc-Update: <理由>` の行を書く)
+    - 足した Decision が、x-code のコードを変えた文書の x-decisions に無い
     - commit message の `Decision: <パス>` の行が、無い文書を指している
 
-後の 2 つは、比べる branch (config.toml の compare_branch) からの差分と commit を見る。
+後の 3 つは、比べる branch (config.toml の compare_branch) からの差分と commit を見る。
 比べる branch が無ければ飛ばす。リンク先の中身が文書に合っているかは確かめられないので、
 レビューで見る。
 
@@ -29,7 +32,7 @@ from pathlib import Path
 
 import yaml
 from check import ROOT
-from decision_record import CONFIG, changed_files, git, has_ref
+from decision_record import CONFIG, changed_files, git, has_ref, is_decision
 from module_map import entries, package_root
 from proposal_sections import is_placeholder, sections, split_frontmatter
 
@@ -46,6 +49,8 @@ class Document:
     code: list[str]
     tests: list[str]
     is_blank: bool
+    empty_headings: list[str]
+    decisions: list[str]
 
 
 def as_paths(value: object) -> list[str]:
@@ -64,13 +69,15 @@ def load_document(root: Path, path: Path) -> Document | None:
         return None  # frontmatter の誤りは tools/okf/validate.py が止める
     if not isinstance(meta, dict) or meta.get("type") not in LINKED_TYPES:
         return None
-    body = split_frontmatter(text)[1]
+    written = sections(split_frontmatter(text)[1])
     return Document(
         path=path.relative_to(root).as_posix(),
         kind=str(meta["type"]),
         code=as_paths(meta.get("x-code")),
         tests=as_paths(meta.get("x-tests")),
-        is_blank=all(is_placeholder(part) for part in sections(body).values()),
+        is_blank=all(is_placeholder(part) for part in written.values()),
+        empty_headings=[name for name, part in written.items() if is_placeholder(part)],
+        decisions=as_paths(meta.get("x-decisions")),
     )
 
 
@@ -90,9 +97,14 @@ def link_problems(root: Path, documents: list[Document]) -> list[str]:
             for key, paths in (("x-code", document.code), ("x-tests", document.tests)):
                 if not paths:
                     found.append(f"{document.path}: {key} が無い")
+        if document.kind == "Spec" and document.code:
+            found += [
+                f"{document.path}: 「{name}」が空か、雛形の説明のまま (無ければ「なし」と書く)"
+                for name in document.empty_headings
+            ]
         found += [
             f"{document.path}: リンク先が無い: {link}"
-            for link in [*document.code, *document.tests]
+            for link in [*document.code, *document.tests, *document.decisions]
             if not (root / link).exists()
         ]
     return found
@@ -118,7 +130,10 @@ def coverage_problems(root: Path, documents: list[Document]) -> list[str]:
 
 
 def change_problems(root: Path, documents: list[Document], base: str) -> list[str]:
-    changes = [path for _, path in changed_files(root, base)]
+    changed = changed_files(root, base)
+    changes = [path for _, path in changed]
+    new_decisions = [path for status, path in changed if status == "A"]
+    new_decisions = [path for path in new_decisions if is_decision("A", path)]
     messages = git(root, "log", "--format=%B", f"{base}..HEAD")
     found = [
         f"commit message の Decision: の文書が無い: {link}"
@@ -131,10 +146,17 @@ def change_problems(root: Path, documents: list[Document], base: str) -> list[st
         if d.path not in changes
         and any(covers(link, path) for link in d.code for path in changes if path != d.path)
     ]
+    unlinked = [
+        f"{d.path}: x-decisions に、この branch で足した Decision が無い: {decision}"
+        for d in documents
+        if any(covers(link, path) for link in d.code for path in changes if path != d.path)
+        for decision in new_decisions
+        if decision not in d.decisions
+    ]
     reasons = NO_DOC_UPDATE.findall(messages)
     for reason in reasons if stale else []:
         print(f"[doc-links] 文書を直さずに通す: {reason}")
-    return found if reasons else found + stale
+    return found + unlinked + ([] if reasons else stale)
 
 
 def problems(root: Path, base: str) -> list[str]:
