@@ -2,6 +2,7 @@
 
 ## 2027-01-02
 
+* **Creation**: [検査の抜け道をふさぐ提案](proposals/guard-loopholes.md)を書いた（承認待ち）。
 * **Creation**: [質問に答えられるかの試し](references/question-trial.md)を記録し、[判断](decisions/question-answering.md)に段階 2 の実装で決めたことを足した。
 * **Creation**: [質問に答えやすくする判断](decisions/question-answering.md)を書き、[提案](proposals/question-answering.md)を承認済みにした。
 * **Creation**: [AI が少ない読み込みで質問に答えられるようにする提案](proposals/question-answering.md)を書いた（承認待ち）。
