@@ -57,6 +57,7 @@ COMMON_FILES = [
     ".okf/specs/overview.md",
     ".claude/settings.json",
     "tools/quality/decision_record.py",
+    "tools/quality/doc_links.py",
     "tools/quality/check.py",
     "tools/quality/guard.py",
     "tools/quality/module_map.py",
@@ -154,6 +155,7 @@ def test_clean_architecture_files_only_when_chosen(tmp_path: Path, architecture:
     )
     module_map = (project / ".okf/architecture/module-map.md").read_text(encoding="utf-8")
     assert ("/todo/" in module_map) == (architecture == "clean")
+    assert (project / ".okf/specs/todo.md").exists() == (architecture == "clean")
 
 
 def test_java_package_sets_group_and_main_class(tmp_path: Path) -> None:
