@@ -156,6 +156,9 @@ def build_documents(args: argparse.Namespace) -> list[str]:
     profiles = active_profiles()
     if args.docs_only:
         parts = [DOCS_ONLY_REQUEST, *context_sections(config, with_agents=True)]
+        index = ROOT / ".okf/index.md"
+        if index.exists():
+            parts.append(section("文書の一覧", index))
         parts += [section("レビュー観点", path) for path in review_docs(profiles, None)]
         return ["\n".join(parts)]
 

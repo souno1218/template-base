@@ -25,6 +25,14 @@ run = ["uv run --no-project python tools/quality/proposal_sections.py"]
 when_exists = ".okf/proposals"
 
 [[checks]]
+name = "doc-index"
+stage = "commit"
+# .okf/index.md の「文書の一覧」が、今の文書と合っているか
+run = ["uv run --no-project --with pyyaml python tools/quality/doc_index.py"]
+fix = ["uv run --no-project --with pyyaml python tools/quality/doc_index.py --write"]
+when_exists = ".okf"
+
+[[checks]]
 name = "okf"
 stage = "commit"
 run = ["uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict"]

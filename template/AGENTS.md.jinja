@@ -2,6 +2,17 @@
 
 AI エージェント（Claude Code、Codex など）向けの規約。本文はこのファイルだけに書く（Claude Code は `CLAUDE.md` からこのファイルを読み込む）。
 
+## 質問に答えるとき
+
+このプロジェクトについて質問されたら、少ない読み込みで、根拠のある答えを返す。
+
+1. `.okf/index.md` の「文書の一覧」を読み、関係する文書を選ぶ。コードのファイルから仕様を逆引きするときは、一覧の「コード」の欄を見る。
+2. 選んだ文書を読む。文書で足りないときだけ、コードを読む。
+3. 答えには、根拠にした文書やファイルのパスを書く。
+4. 記録が無いことは「記録が無い」と答える。推測するときは、推測と分かるように書く。
+
+「なぜこうしたか」は Decision と Proposal を、「いつ何が変わったか」は `git log` を見る。
+
 ## 開発環境
 
 {% if language == 'python' -%}
@@ -116,6 +127,7 @@ AI エージェント（Claude Code、Codex など）向けの規約。本文は
 - 既存ファイルを更新するときは、他者が書いたキー・`verified` 履歴・本文を保つ。
 - パス系フィールド（`resource` など）は先頭 `/` で書く。本文のリンクはファイルからの相対パスで書く。
 - 変更したら、そのディレクトリの `index.md` と `.okf/log.md`（日付の新しい順）を更新する。
+- `.okf/index.md` の「文書の一覧」は手で直さず、文書を足す・変えたら `uv run --no-project --with pyyaml python tools/quality/doc_index.py --write` で作り直す（古いと commit のときに止まる）。
 - 終わる前に `uv run --no-project --with pyyaml python tools/okf/validate.py .okf --strict` を実行し、エラーと警告を直す。
 
 ### 判断の記録

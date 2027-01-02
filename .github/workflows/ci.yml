@@ -20,7 +20,6 @@ jobs:
       - run: uv run --no-project --with ruff==0.17.6 ruff check .
       - run: uv run --no-project --with ruff==0.17.6 ruff format --check .
       - run: uv run --no-project --with pyyaml python template/tools/okf/validate.py .okf --strict
-      - run: uv run --no-project --with pyyaml python template/tools/okf/validate.py template/.okf --strict
       - run: uv run --no-project python template/tools/quality/guard.py --root template --pre-push
       - run: uv run --no-project python template/tools/quality/decision_record.py --root . --path 'template/*' --path 'tools/*' --path copier.yml --path .pre-commit-config.yaml --path .claude/settings.json --path '.github/workflows/*'
       - run: uv run --no-project --with pyyaml python template/tools/quality/doc_links.py --root .
